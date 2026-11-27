@@ -1,0 +1,505 @@
+"use client";
+
+import InstitutionalExLibris from "@/components/branding/InstitutionalExLibris";
+
+
+import { useState, useRef } from "react";
+import type { FormEvent } from "react";
+import { loadStripe } from "@stripe/stripe-js";
+import {
+  Elements,
+  PaymentElement,
+  useStripe,
+  useElements,
+} from "@stripe/react-stripe-js";
+
+import {
+  checkoutMessages,
+  type CheckoutLanguage,
+} from "@/lib/i18n/checkout";
+
+import { institution } from "@/config/institution";
+
+import BenefactorFields, {
+  type BenefactorDraft,
+} from "./BenefactorFields";
+
+import {
+  benefactorSchema,
+} from "@/lib/donations/benefactor";
+
+
+type Currency = "EUR" | "MXN";
+
+const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+
+const stripePromise = key?.startsWith("pk_test_")
+  ? loadStripe(key)
+  : null;
+
+const presets = {
+  EUR: [10, 25, 50, 100],
+  MXN: [250, 500, 1000, 2500],
+};
+
+function money(
+  amount: number,
+  currency: Currency,
+  language: CheckoutLanguage
+) {
+  const locales = {
+    es: "es-MX",
+    en: "en-GB",
+    bg: "bg-BG",
+  };
+
+  return new Intl.NumberFormat(locales[language], {
+    style: "currency",
+    currency,
+    currencyDisplay: "code",
+  }).format(amount);
+}
+
+function PaymentForm({
+  language,
+  amount,
+  currency,
+  onBack,
+}: {
+  language: CheckoutLanguage;
+  amount: number;
+  currency: Currency;
+  onBack: () => void;
+}) {
+  const stripe = useStripe();
+  const elements = useElements();
+
+  const t = checkoutMessages[language];
+
+  const lock = useRef(false);
+
+  const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+
+    if (!stripe || !elements || lock.current || finished) {
+      return;
+    }
+
+    lock.current = true;
+    setBusy(true);
+    setMessage("");
+
+    try {
+      const result = await stripe.confirmPayment({
+        elements,
+        confirmParams: {
+          return_url: new URL(
+            "/donar",
+            window.location.origin
+          ).href,
+        },
+        redirect: "if_required",
+      });
+
+      if (result.error) {
+        setMessage(result.error.message || t.error);
+      } else {
+        setFinished(true);
+        setMessage(
+          result.paymentIntent?.status === "succeeded"
+            ? t.success
+            : t.pending
+        );
+      }
+    } catch (err) {
+      const detail = err instanceof Error
+        ? err.message
+        : "UNKNOWN_ERROR";
+
+      setMessage(
+        process.env.NODE_ENV === "development"
+          ? `${t.error} (${detail})`
+          : t.error
+      );
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit}
+          className="bmb-checkout-fields">
+
+      {!finished && (
+        <>
+          <div className="bmb-checkout-total">
+            {money(amount, currency, language)}
+          </div>
+
+          <PaymentElement
+            options={{ layout: "tabs" }}
+            onReady={() => setReady(true)}
+            onLoadError={(event) => {
+              setReady(false);
+
+              const error = event.error;
+
+              setMessage(
+                `Stripe: ${error.type || "LOAD_ERROR"} | ` +
+                `${error.code || "NO_CODE"} | ` +
+                `${error.message || "NO_MESSAGE"}`
+              );
+            }}
+          />
+
+          <button
+            type="submit"
+            className="bmb-donate bmb-checkout-primary"
+            disabled={!stripe || !elements || !ready || busy}
+          >
+            {busy
+              ? t.loading
+              : `${t.pay} ${money(amount, currency, language)}`}
+          </button>
+
+          <button
+            type="button"
+            className="bmb-checkout-back"
+            disabled={busy}
+            onClick={onBack}
+          >
+            ← {t.back}
+          </button>
+        </>
+      )}
+
+      {message && (
+        <p role="status">{message}</p>
+      )}
+    </form>
+  );
+}
+
+export default function DonationCheckout() {
+  const [language, setLanguage] =
+    useState<CheckoutLanguage>("es");
+
+  const [currency, setCurrency] =
+    useState<Currency>("MXN");
+
+  const [amount, setAmount] = useState("500");
+
+  const [benefactor, setBenefactor] =
+    useState<BenefactorDraft>({
+      recognition: "private",
+      type: "person",
+      displayName: "",
+      email: "",
+      publicConsent: false,
+    });
+
+
+  const [secret, setSecret] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const lock = useRef(false);
+  const attempt = useRef({
+    fingerprint: "",
+    id: "",
+  });
+
+  const t = checkoutMessages[language];
+
+  async function prepare(event: FormEvent) {
+    event.preventDefault();
+    if (lock.current) return;
+
+    const validatedBenefactor =
+      benefactorSchema.safeParse(
+        benefactor.recognition === "anonymous"
+          ? {
+              recognition: "anonymous",
+              language,
+              publicConsent: false,
+            }
+          : {
+              ...benefactor,
+              language,
+            }
+      );
+
+    if (!validatedBenefactor.success) {
+      setError(t.invalid);
+      return;
+    }
+
+    const value = Number(amount);
+    const minor = Math.round(value * 100);
+
+    const min = currency === "EUR" ? 100 : 2000;
+    const max = currency === "EUR" ? 1000000 : 20000000;
+
+    if (
+      !/^\d+(\.\d{1,2})?$/.test(amount) ||
+      !Number.isSafeInteger(minor) ||
+      minor < min ||
+      minor > max
+    ) {
+      setError(t.invalid);
+      return;
+    }
+
+    lock.current = true;
+    setBusy(true);
+    setError("");
+
+    const fingerprint =
+      `${currency}:${minor}:${language}`;
+
+    if (attempt.current.fingerprint !== fingerprint) {
+      attempt.current = {
+        fingerprint,
+        id: crypto.randomUUID(),
+      };
+    }
+
+    try {
+      const response = await fetch(
+        "/api/payments/intent",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            requestId: attempt.current.id,
+            amountMinor: minor,
+            currency,
+            language,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.clientSecret) {
+        throw new Error(
+        `HTTP ${response.status}: ${
+          data.error === "INVALID_ORIGIN"
+            ? `INVALID_ORIGIN | Recibido: ${
+                data.receivedOrigin
+              } | Esperado: ${
+                data.expectedOrigin
+              }`
+            : data.error || "INITIALIZATION_FAILED"
+        }`
+      );
+      }
+
+      setSecret(data.clientSecret);
+    } catch (err) {
+      const detail = err instanceof Error
+        ? err.message
+        : "UNKNOWN_ERROR";
+
+      setError(
+        process.env.NODE_ENV === "development"
+          ? `${t.error} (${detail})`
+          : t.error
+      );
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="bmb-donation-page"
+          lang={language}>
+
+      <div className="bmb-shell">
+
+        <div className="bmb-checkout-languages">
+          {(["es", "en", "bg"] as const).map((lang) => (
+            <button
+              type="button"
+              key={lang}
+              disabled={busy || Boolean(secret)}
+              aria-pressed={language === lang}
+              onClick={() => {
+                setLanguage(lang);
+                setError("");
+              }}
+            >
+              {lang.toUpperCase()}
+            </button>
+          ))}
+        </div>
+
+        <div className="bmb-donation-grid">
+
+          <section className="bmb-donation-story">
+<InstitutionalExLibris compact />
+            <h1>{t.title}</h1>
+            <p>{t.story}</p>
+
+            <div className="bmb-donation-stats">
+              <div>
+                <strong>
+                  {institution.collection.receivedBooksMinimum}+
+                </strong>
+                <span>{t.books}</span>
+              </div>
+
+              <div>
+                <strong>
+                  {institution.collection.initialTarget}
+                </strong>
+                <span>{t.target}</span>
+              </div>
+            </div>
+
+            <p className="bmb-donation-motto">
+              {t.subtitle}
+            </p>
+          </section>
+
+          <section className="bmb-donation-form">
+
+            <p className="bmb-checkout-test">
+              {t.test}
+            </p>
+
+            <h2>{t.amount}</h2>
+
+            {!secret ? (
+              <form
+                onSubmit={prepare}
+                className="bmb-checkout-fields"
+              >
+
+                <fieldset disabled={busy}>
+                  <legend>{t.currency}</legend>
+
+                  <div className="bmb-checkout-currencies">
+                    {(["MXN", "EUR"] as const).map((c) => (
+                      <button
+                        type="button"
+                        key={c}
+                        aria-pressed={currency === c}
+                        onClick={() => {
+                          setCurrency(c);
+                          setAmount(c === "EUR" ? "25" : "500");
+                          setError("");
+                        }}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <div className="bmb-checkout-presets">
+                  {presets[currency].map((n) => (
+                    <button
+                      type="button"
+                      key={n}
+                      disabled={busy}
+                      aria-pressed={Number(amount) === n}
+                      onClick={() => {
+                        setAmount(String(n));
+                        setError("");
+                      }}
+                    >
+                      {currency === "EUR" ? "€" : "$"}
+                      {n}
+                    </button>
+                  ))}
+                </div>
+
+                <label htmlFor="donation-amount">
+                  {t.custom} ({currency})
+                </label>
+
+                <input
+                  id="donation-amount"
+                  type="text"
+                  inputMode="decimal"
+                  value={amount}
+                  disabled={busy}
+                  required
+                  onChange={(e) => {
+                    setAmount(e.target.value.replace(",", "."));
+                    setError("");
+                  }}
+                />
+
+                <BenefactorFields
+                  language={language}
+                  value={benefactor}
+                  onChange={setBenefactor}
+                  disabled={busy}
+                />
+
+                {error && <p role="alert">{error}</p>}
+
+                <button
+                  type="submit"
+                  className="bmb-donate bmb-checkout-primary"
+                  disabled={busy || !stripePromise}
+                >
+                  {busy ? t.loading : t.next}
+                  <span aria-hidden="true">→</span>
+                </button>
+              </form>
+            ) : (
+              <Elements
+                stripe={stripePromise}
+                options={{
+                  clientSecret: secret,
+                  locale: language,
+                  appearance: {
+                    theme: "stripe",
+                    variables: {
+                      colorPrimary: "#14283f",
+                      colorBackground: "#ffffff",
+                      colorText: "#14283f",
+                      colorDanger: "#CE1126",
+                      fontFamily: "Arial, sans-serif",
+                      borderRadius: "3px",
+                      spacingUnit: "5px",
+                    },
+                  },
+                }}
+              >
+                <PaymentForm
+                  language={language}
+                  amount={Number(amount)}
+                  currency={currency}
+                  onBack={() => {
+                    setSecret("");
+                    attempt.current = {
+                      fingerprint: "",
+                      id: "",
+                    };
+                  }}
+                />
+              </Elements>
+            )}
+
+            <p className="bmb-payment-security">
+              {t.secure}
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+  );
+}

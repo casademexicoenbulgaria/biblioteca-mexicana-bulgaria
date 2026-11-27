@@ -1,0 +1,27 @@
+:root {
+  --bmb-navy: #14283f;
+  --bmb-ink: #202020;
+  --bmb-paper: #faf9f6;
+  --bmb-white: #ffffff;
+  --bmb-gold: #a68a50;
+  --bmb-green: #006847;
+  --bmb-red: #CE1126;
+  --bmb-muted: #666663;
+  --bmb-line: #dcd9d1;
+
+  --bmb-serif:
+    "EB Garamond", Georgia, serif;
+
+  --bmb-sans:
+    "Source Sans 3", Arial, sans-serif;
+
+  --bmb-content-width: 1240px;
+  --bmb-reading-width: 720px;
+
+  --bmb-motion-fast: 180ms;
+  --bmb-motion-normal: 420ms;
+  --bmb-motion-slow: 900ms;
+
+  --bmb-motion-easing:
+    cubic-bezier(.22, 1, .36, 1);
+}
