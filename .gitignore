@@ -50,3 +50,5 @@ next-env.d.ts
 
 # Next.js local telemetry configuration
 /cache/
+
+/.preview/
