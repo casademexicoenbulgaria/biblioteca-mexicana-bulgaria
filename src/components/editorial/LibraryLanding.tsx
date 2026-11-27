@@ -1,245 +1,205 @@
-import InstitutionalExLibris from "@/components/branding/InstitutionalExLibris";
+import Image from "next/image";
 import { institution } from "@/config/institution";
-import DonateLink from
-  "@/components/donations/DonateLink";
-import LiteraryVoices from
-  "@/components/editorial/LiteraryVoices";
+import DonateLink from "@/components/donations/DonateLink";
+import LiteraryVoices from "@/components/editorial/LiteraryVoices";
 import Reveal from "@/components/motion/Reveal";
+import styles from "./LibraryLanding.module.css";
 
 export default function LibraryLanding() {
   return (
-    <main>
-      <section className="bmb-hero">
-        <div className="bmb-shell">
-          <div className="bmb-hero-edition">
-            <span>De México para el mundo</span>
-            <span>Est. 2026 · Bulgaria</span>
-          </div>
-
-          <div className="bmb-hero-grid">
-            <div className="bmb-hero-copy">
-              <h1 className="bmb-hero-title">
-                <span className="bmb-enter bmb-enter-1">
-                  Hay muchas maneras
-                </span>
-                <span className="bmb-enter bmb-enter-2">
-                  de llevar a México
-                </span>
-                <em className="bmb-enter bmb-enter-3">
-                  en el corazón.
-                </em>
-              </h1>
-
-              <p className="bmb-hero-answer
-                            bmb-enter bmb-enter-4">
-                {institution.campaign.closing}
-              </p>
-
-              <p className="bmb-hero-description">
-                Contribuye a crear en Bulgaria
-                un hogar permanente para la
-                literatura mexicana.
-              </p>
-
-              <DonateLink>
-                Forma parte de esta historia
-              </DonateLink>
-
-              <p className="bmb-payment-note">
-                Desde cualquier parte del mundo.
-                Tú eliges la cantidad.
-              </p>
-            </div>
-
-
-            <aside className="bmb-literary-frontispiece">
-              <div className="bmb-frontispiece-top">
-                <span>MÉXICO</span>
-                <span>БЪЛГАРИЯ</span>
-              </div>
-
-              <InstitutionalExLibris />
-
-              <div className="bmb-frontispiece-rule" />
-
-              <p className="bmb-frontispiece-title">
-                Biblioteca<br />
-                <em>Mexicana</em>
-                <small>en Bulgaria</small>
-              </p>
-
-              <p className="bmb-frontispiece-subtitle">
-                {institution.subtitle}
-              </p>
-
-              <div className="bmb-frontispiece-bottom">
-                <span>Literatura sin fronteras</span>
-                <span>2026</span>
-              </div>
-            </aside>
-          </div>
-
-          <div className="bmb-hero-foot">
-            <a href="#biblioteca">
-              Descubre el proyecto
-              <span aria-hidden="true"> ↓</span>
-            </a>
-            <span>Literatura · Patrimonio · México</span>
-          </div>
+    <main className={styles.edition}>
+      <section className={styles.hero}>
+        <div className={styles.masthead}>
+          <span>Una iniciativa cultural mexicana</span>
+          <span>México · Bulgaria — 2026</span>
         </div>
-      </section>
 
-      <LiteraryVoices />
-
-      <section id="biblioteca"
-               className="bmb-section">
-        <div className="bmb-shell">
-          <Reveal className="bmb-about-grid">
-            <div>
-              <p className="bmb-overline">
-                La biblioteca
-              </p>
-              <h2 className="bmb-heading">
-                Un monumento vivo de
-                la literatura mexicana.
-              </h2>
-            </div>
-
-            <div className="bmb-prose">
-              <p>
-                La Fundación Casa de México
-                en Bulgaria impulsa la creación
-                de una biblioteca física con la
-                vocación de convertirse en la
-                biblioteca mexicana más grande
-                de su región.
-              </p>
-
-              <p>
-                Un espacio permanente para
-                preservar, difundir y honrar
-                las letras de México en Europa.
-                Una obra colectiva, abierta a
-                quienes deseen contribuir a
-                construirla.
-              </p>
-            </div>
-          </Reveal>
-
-          <Reveal className="bmb-statistics">
-            <div className="bmb-stat">
-              <strong>300<span>+</span></strong>
-              <p>Libros recibidos en donación</p>
-            </div>
-            <div className="bmb-stat">
-              <strong>1,500</strong>
-              <p>Obras como objetivo inicial</p>
-            </div>
-            <div className="bmb-stat-message">
-              <p>
-                Una historia que ya comenzó.
-              </p>
-              <DonateLink secondary>
-                Ayúdanos a continuarla
-              </DonateLink>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="bmb-contribute">
-        <div className="bmb-shell">
-          <Reveal className="bmb-contribute-grid">
-            <div>
-              <p className="bmb-overline">
-                Tu participación
-              </p>
-              <h2 className="bmb-heading">
-                También puedes formar parte
-                de esta historia.
-              </h2>
-            </div>
-
-            <div>
-              <p className="bmb-contribute-copy">
-                Desde hoy puedes contribuir
-                económicamente a la consolidación
-                de la Biblioteca Mexicana en Bulgaria,
-                independientemente del país en que
-                te encuentres.
-              </p>
-
-              <DonateLink>Realizar una aportación</DonateLink>
-
-              <p className="bmb-payment-note">
-                Aportación voluntaria mediante Stripe.
-              </p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section id="catalogo"
-               className="bmb-section">
-        <div className="bmb-shell">
-          <Reveal className="bmb-catalogue-grid">
-            <div className="bmb-catalogue-number"
-                 aria-hidden="true">
-              Aa.
-            </div>
-
-            <div>
-              <p className="bmb-overline">
-                Próximamente
-              </p>
-              <h2 className="bmb-heading">
-                Descubrir México
-                a través de sus letras.
-              </h2>
-              <div className="bmb-prose">
-                <p>
-                  Nuestro catálogo bibliográfico
-                  permitirá descubrir la literatura
-                  mexicana, seleccionar obras y
-                  contribuir directamente a su
-                  incorporación a la biblioteca.
-                </p>
-                <p>
-                  También construiremos un espacio
-                  dedicado al conocimiento de nuestros
-                  autores, sus obras y su legado.
-                </p>
-              </div>
-              <DonateLink secondary>
-                Contribuir desde ahora
-              </DonateLink>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="bmb-invitation">
-        <div className="bmb-shell">
-          <Reveal>
-            <p className="bmb-overline">
-              Una obra colectiva
+        <div className={styles.spread}>
+          <div className={styles.intro}>
+            <p className={styles.kicker}>
+              Biblioteca Mexicana en Bulgaria
             </p>
-            <h2>
-              A quienes escriben.<br />
-              A quienes publican.<br />
-              <em>A quienes aman leer.</em>
-            </h2>
-            <p>
-              Autores, editoriales, empresas,
-              instituciones educativas y lectores:
-              todos pueden formar parte de este
-              patrimonio cultural mexicano.
+
+            <h1 className={styles.headline}>
+              Hay muchas maneras
+              de llevar a México
+              <em> en el corazón.</em>
+            </h1>
+
+            <p className={styles.answer}>
+              {institution.campaign.closing}
             </p>
+
+            <p className={styles.description}>
+              Estamos construyendo un hogar permanente
+              para la literatura mexicana en Bulgaria.
+              También puede ser parte de tu historia.
+            </p>
+
             <DonateLink>
-              Quiero contribuir
+              Forma parte de esta historia
             </DonateLink>
-          </Reveal>
+
+            <p className={styles.note}>
+              Desde cualquier parte del mundo.
+              Tú eliges la cantidad.
+            </p>
+          </div>
+
+          <figure className={styles.artwork}>
+            <Image
+              src="/editorial/velasco-valle-de-mexico-1891.jpg"
+              alt="El Valle de México, paisaje de José María Velasco"
+              width={846}
+              height={287}
+              priority
+            />
+            <figcaption>
+              <span>
+                José María Velasco · El Valle de México, 1891
+              </span>
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Jos%C3%A9_Mar%C3%ADa_Velasco_-_Valley_of_Mexico.jpg"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Fuente y derechos
+              </a>
+            </figcaption>
+          </figure>
         </div>
+
+        <div className={styles.editionFoot}>
+          <a href="#biblioteca">
+            Descubre el proyecto ↓
+          </a>
+          <span>Literatura · Patrimonio · Identidad</span>
+        </div>
+      </section>
+
+      <div className={styles.voices}>
+        <LiteraryVoices />
+      </div>
+
+      <section id="biblioteca" className={styles.project}>
+        <Reveal className={styles.projectGrid}>
+          <div>
+            <p className={styles.kicker}>
+              01 / El proyecto
+            </p>
+            <h2 className={styles.heading}>
+              Un monumento vivo de la
+              <em> literatura mexicana.</em>
+            </h2>
+          </div>
+
+          <div className={styles.prose}>
+            <p className={styles.dropcap}>
+              La Fundación Casa de México en Bulgaria
+              impulsa la creación de una biblioteca
+              física con la vocación de convertirse
+              en la biblioteca mexicana más grande
+              de su región.
+            </p>
+            <p>
+              Una obra colectiva destinada a preservar,
+              difundir y honrar las letras de México
+              en Europa, abierta a todos aquellos que
+              deseen contribuir a construirla.
+            </p>
+          </div>
+        </Reveal>
+
+        <div className={styles.numbers}>
+          <div>
+            <strong>
+              {institution.collection.receivedBooksMinimum}+
+            </strong>
+            <span>Libros recibidos en donación</span>
+          </div>
+
+          <div>
+            <strong>
+              {institution.collection.initialTarget.toLocaleString("en-US")}
+            </strong>
+            <span>Obras como objetivo inicial</span>
+          </div>
+
+          <div className={styles.numberMessage}>
+            <em>Una historia que ya comenzó.</em>
+            <DonateLink secondary>
+              Ayúdanos a continuarla
+            </DonateLink>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.manifesto}>
+        <Reveal className={styles.manifestoInner}>
+          <p className={styles.kicker}>
+            02 / Una obra colectiva
+          </p>
+          <h2>
+            A quienes escriben.<br />
+            A quienes publican.<br />
+            <em>A quienes aman leer.</em>
+          </h2>
+          <p>
+            Autores, editoriales, empresas, instituciones
+            educativas y lectores: todos pueden formar
+            parte de este patrimonio cultural mexicano.
+          </p>
+          <DonateLink>Quiero contribuir</DonateLink>
+        </Reveal>
+      </section>
+
+      <section id="catalogo" className={styles.future}>
+        <Reveal className={styles.projectGrid}>
+          <div className={styles.letterpress}
+               aria-hidden="true">
+            <span>Las</span>
+            <strong>Letras.</strong>
+            <small>MÉXICO / BULGARIA</small>
+          </div>
+
+          <div>
+            <p className={styles.kicker}>
+              03 / Próximamente
+            </p>
+            <h2 className={styles.heading}>
+              El universo de las
+              <em> letras mexicanas.</em>
+            </h2>
+            <div className={styles.prose}>
+              <p>
+                Un espacio dedicado a descubrir nuestros
+                escritores, sus obras y su legado.
+              </p>
+              <p>
+                El futuro catálogo permitirá seleccionar
+                libros y contribuir directamente a su
+                incorporación al acervo de la biblioteca.
+              </p>
+            </div>
+            <DonateLink secondary>
+              Contribuir desde ahora
+            </DonateLink>
+          </div>
+        </Reveal>
+      </section>
+
+      <section className={styles.closing}>
+        <Image
+          src="/branding/fundacion-oficial.jpeg"
+          alt={institution.foundation}
+          width={220}
+          height={220}
+        />
+        <p className={styles.kicker}>
+          Una iniciativa de la
+        </p>
+        <h2>{institution.foundation}</h2>
+        <p>Un legado de México para las generaciones futuras.</p>
       </section>
     </main>
   );
