@@ -17,41 +17,56 @@
   letter-spacing: 2px;
 }
 
+.intro {
+  max-width: 650px;
+  margin: 0 auto;
+}
+
 .buttons {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 9px;
+  gap: 10px;
   margin: 25px auto 15px;
   max-width: 760px;
 }
 
-.buttons a,
-.buttons button {
+.iconButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 52px;
+  height: 52px;
   background: transparent;
   color: #00513b;
   border: 1px solid #00513b;
-  padding: 11px 17px;
-  font: inherit;
-  font-size: 14px;
   text-decoration: none;
   cursor: pointer;
-  transition: background .2s, color .2s;
+  transition: background .2s, color .2s, transform .2s;
 }
 
-.buttons a:hover,
-.buttons button:hover {
+.iconButton:hover {
   background: #00513b;
-  color: white;
+  color: #ffffff;
+  transform: translateY(-1px);
 }
 
-.buttons a:focus-visible,
-.buttons button:focus-visible {
+.iconButton:focus-visible {
   outline: 2px solid #a58c56;
   outline-offset: 3px;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.helper {
+  min-height: 24px;
+  margin: 8px auto 0;
+  max-width: 760px;
+  font-size: 13px;
 }
 
 .small {
