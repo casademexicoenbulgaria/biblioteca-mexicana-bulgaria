@@ -1,0 +1,60 @@
+.section {
+  padding: 48px 20px;
+  text-align: center;
+  background: #f5f0e6;
+  color: #00513b;
+}
+
+.section h2 {
+  font-family: "EB Garamond Variable", Georgia, serif;
+  font-size: clamp(30px, 5vw, 42px);
+  font-weight: 500;
+  margin: 10px 0;
+}
+
+.overline {
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin: 25px auto 15px;
+  max-width: 760px;
+}
+
+.buttons a,
+.buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: #00513b;
+  border: 1px solid #00513b;
+  padding: 11px 17px;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+
+.buttons a:hover,
+.buttons button:hover {
+  background: #00513b;
+  color: white;
+}
+
+.buttons a:focus-visible,
+.buttons button:focus-visible {
+  outline: 2px solid #a58c56;
+  outline-offset: 3px;
+}
+
+.small {
+  font-size: 12px;
+  opacity: .8;
+}

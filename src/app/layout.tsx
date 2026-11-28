@@ -1,3 +1,4 @@
+import ShareLibrary from "@/components/sharing/ShareLibrary";
 import AnalyticsConsent from "@/components/analytics/AnalyticsConsent";
 import FloatingDonate from
   "@/components/donations/FloatingDonate";
@@ -26,6 +27,28 @@ export const metadata: Metadata = {
     template: `%s | ${institution.name}`,
   },
   description: institution.subtitle,
+  openGraph: {
+    type: "website",
+    siteName: "Biblioteca Mexicana en Bulgaria",
+    title: "Biblioteca Mexicana en Bulgaria",
+    description:
+      "Un monumento vivo de la literatura mexicana. Sé parte de este legado.",
+    locale: "es_MX",
+    images: [{
+      url: "/sharing/biblioteca-social.jpg",
+      width: 1200,
+      height: 630,
+      alt: "Biblioteca Mexicana en Bulgaria",
+    }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Biblioteca Mexicana en Bulgaria",
+    description:
+      "Un monumento vivo de la literatura mexicana.",
+    images: ["/sharing/biblioteca-social.jpg"],
+  },
+
   robots: {
     index: features.searchIndexing,
     follow: features.searchIndexing,
@@ -42,6 +65,7 @@ export default function RootLayout({
       <body>
         <SiteHeader />
         {children}
+        <ShareLibrary />
         <SiteFooter />
         <FloatingDonate />
         <AnalyticsConsent />
