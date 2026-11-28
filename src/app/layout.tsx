@@ -1,3 +1,4 @@
+import AnalyticsConsent from "@/components/analytics/AnalyticsConsent";
 import FloatingDonate from
   "@/components/donations/FloatingDonate";
 
@@ -43,6 +44,7 @@ export default function RootLayout({
         {children}
         <SiteFooter />
         <FloatingDonate />
+        <AnalyticsConsent />
       </body>
     </html>
   );
