@@ -1,39 +1,9 @@
 import "server-only";
-import { Pool } from "pg";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { getFinancialPool } from "./financial-pool";
+import { getPaymentEnvironment } from "./environment";
 import type {
   DonationCheckoutRequest,
 } from "./checkout-schema";
-
-let pool: Pool | undefined;
-
-function getPool() {
-  if (!pool) {
-    pool = new Pool({
-      host: process.env.BMB_PAYMENT_DB_HOST,
-      port: Number(process.env.BMB_PAYMENT_DB_PORT || 5432),
-      database: process.env.BMB_PAYMENT_DB_NAME,
-      user: process.env.BMB_PAYMENT_DB_USER,
-      password: process.env.BMB_PAYMENT_DB_PASSWORD,
-      ssl: {
-        ca: readFileSync(
-          join(process.cwd(), "certs", "prod-ca-2021.crt"),
-          "utf8"
-        ),
-        rejectUnauthorized: true,
-      },
-      max: 1,
-      idleTimeoutMillis: 5000,
-      connectionTimeoutMillis: 10000,
-      statement_timeout: 10000,
-      application_name: "bmb-payments",
-      allowExitOnIdle: true,
-    });
-  }
-
-  return pool;
-}
 
 export async function registerDonation(
   checkout: DonationCheckoutRequest
@@ -45,7 +15,7 @@ export async function registerDonation(
   const email = identified ? benefactor.email : null;
   const publiclyRecognized = benefactor.recognition === "public";
 
-  const client = await getPool().connect();
+  const client = await getFinancialPool("checkout").connect();
 
   try {
     await client.query("BEGIN");
@@ -86,7 +56,7 @@ export async function registerDonation(
         row.donor_email_snapshot !== email ||
         row.donor_type !== donorType ||
         row.terms_version !== termsVersion ||
-        row.payment_environment !== "test" ||
+        row.payment_environment !== getPaymentEnvironment() ||
         row.status !== "pending_payment"
       ) {
         throw new Error("DONATION_REQUEST_CONFLICT");
@@ -106,7 +76,7 @@ export async function registerDonation(
       const donor = await client.query(
         `INSERT INTO library.donors (
            full_name, email, donor_type, preferred_language, payment_environment)
-         VALUES ($1, $2, $3, $4, 'test')
+         VALUES ($1, $2, $3, $4, '${getPaymentEnvironment()}')
          RETURNING id`,
         [name, email, donorType, donation.language]
       );
@@ -136,7 +106,7 @@ export async function registerDonation(
          $1, $2, 'free_contribution', $3, $4,
          $5, $6, $7, $8, $9, $10,
          CASE WHEN $9::boolean THEN now() ELSE NULL END,
-         $11, now(), 'test'
+         $11, now(), '${getPaymentEnvironment()}'
        )`,
       [
         donation.requestId,
@@ -204,7 +174,7 @@ export async function registerPaymentIntent(input: {
   amountMinor: number;
   currency: "EUR" | "MXN";
 }) {
-  const client = await getPool().connect();
+  const client = await getFinancialPool("checkout").connect();
 
   try {
     await client.query("BEGIN");
@@ -223,7 +193,7 @@ export async function registerPaymentIntent(input: {
     if (
       !row ||
       row.status !== "pending_payment" ||
-      row.payment_environment !== "test" ||
+      row.payment_environment !== getPaymentEnvironment() ||
       Number(row.amount_minor) !== input.amountMinor ||
       row.currency !== input.currency
     ) {
@@ -241,7 +211,7 @@ export async function registerPaymentIntent(input: {
          currency
        )
        VALUES (
-         $1, 'stripe', 'test', $2,
+         $1, 'stripe', '${getPaymentEnvironment()}', $2,
          'pending', $3, $4
        )
        ON CONFLICT (
@@ -261,7 +231,7 @@ export async function registerPaymentIntent(input: {
       `SELECT donation_id, amount_minor, currency
        FROM library.payments
        WHERE provider = 'stripe'
-         AND environment = 'test'
+         AND environment = '${getPaymentEnvironment()}'
          AND provider_payment_intent_id = $1`,
       [input.paymentIntentId]
     );
@@ -287,7 +257,7 @@ export async function registerPaymentIntent(input: {
   }
 }
 
-export async function confirmTestPayment(input: {
+export async function confirmPayment(input: {
   eventId: string;
   paymentIntentId: string;
   donationId: string;
@@ -295,7 +265,7 @@ export async function confirmTestPayment(input: {
   currency: "EUR" | "MXN";
   payloadHash: string;
 }) {
-  const client = await getPool().connect();
+  const client = await getFinancialPool("webhook").connect();
 
   try {
     await client.query("BEGIN");
@@ -318,7 +288,7 @@ export async function confirmTestPayment(input: {
          signature_verified_at
        )
        VALUES (
-         'stripe', 'test', $1,
+         'stripe', '${getPaymentEnvironment()}', $1,
          'payment_intent.succeeded',
          $2, $3, now()
        )
@@ -342,7 +312,7 @@ export async function confirmTestPayment(input: {
                 event_type
          FROM library.payment_events
          WHERE provider = 'stripe'
-           AND environment = 'test'
+           AND environment = '${getPaymentEnvironment()}'
            AND provider_event_id = $1`,
         [input.eventId]
       );
@@ -375,7 +345,7 @@ export async function confirmTestPayment(input: {
        JOIN library.donations d
          ON d.id = p.donation_id
        WHERE p.provider = 'stripe'
-         AND p.environment = 'test'
+         AND p.environment = '${getPaymentEnvironment()}'
          AND p.provider_payment_intent_id = $1
        FOR UPDATE OF p, d`,
       [input.paymentIntentId]
@@ -386,7 +356,7 @@ export async function confirmTestPayment(input: {
     if (
       !row ||
       row.donation_id !== input.donationId ||
-      row.payment_environment !== "test" ||
+      row.payment_environment !== getPaymentEnvironment() ||
       Number(row.amount_minor) !== input.amountMinor ||
       Number(row.donation_amount) !== input.amountMinor ||
       row.currency !== input.currency
@@ -445,7 +415,7 @@ export async function confirmTestPayment(input: {
 export async function findRegisteredPaymentIntent(
   donationId: string
 ) {
-  const result = await getPool().query(
+  const result = await getFinancialPool("checkout").query(
     `SELECT
        provider_payment_intent_id,
        status,
@@ -454,7 +424,7 @@ export async function findRegisteredPaymentIntent(
      FROM library.payments
      WHERE donation_id = $1
        AND provider = 'stripe'
-       AND environment = 'test'
+       AND environment = '${getPaymentEnvironment()}'
        AND provider_payment_intent_id IS NOT NULL`,
     [donationId]
   );

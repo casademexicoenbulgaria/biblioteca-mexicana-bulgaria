@@ -1,5 +1,7 @@
 "use client";
 
+import DonationSecurity from "./DonationSecurity";
+
 import {
   DONATION_TERMS_VERSION,
 } from "@/lib/payments/checkout-schema";
@@ -37,7 +39,12 @@ type Currency = "EUR" | "MXN";
 
 const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 
-const stripePromise = key?.startsWith("pk_test_")
+const stripePromise = typeof key === "string" && (
+  process.env.NODE_ENV === "development"
+    ? key?.startsWith("pk_test_")
+    : process.env.NEXT_PUBLIC_BMB_DONATIONS_ENABLED === "true"
+      && key?.startsWith("pk_live_")
+)
   ? loadStripe(key)
   : null;
 
@@ -209,6 +216,9 @@ export default function DonationCheckout() {
     });
 
 
+  const [securityToken, setSecurityToken] = useState("");
+  const [securityVersion, setSecurityVersion] = useState(0);
+
   const [termsAccepted, setTermsAccepted] =
     useState(false);
 
@@ -248,7 +258,11 @@ export default function DonationCheckout() {
             }
       );
 
-    if (!validatedBenefactor.success || !termsAccepted) {
+    if (
+      !validatedBenefactor.success ||
+      !termsAccepted ||
+      !securityToken
+    ) {
       setError(t.invalid);
       return;
     }
@@ -305,6 +319,7 @@ export default function DonationCheckout() {
               language,
             },
             benefactor: validatedBenefactor.data,
+            turnstileToken: securityToken,
             termsAccepted,
             termsVersion: DONATION_TERMS_VERSION,
           }),
@@ -341,6 +356,8 @@ export default function DonationCheckout() {
     } finally {
       lock.current = false;
       setBusy(false);
+      setSecurityToken("");
+      setSecurityVersion(value => value + 1);
     }
   }
 
@@ -359,6 +376,7 @@ export default function DonationCheckout() {
               aria-pressed={language === lang}
               onClick={() => {
                 setLanguage(lang);
+                setTermsAccepted(false);
                 setError("");
               }}
             >
@@ -397,9 +415,11 @@ export default function DonationCheckout() {
 
           <section className="bmb-donation-form">
 
-            <p className="bmb-checkout-test">
-              {t.test}
-            </p>
+            {process.env.NODE_ENV === "development" && (
+              <p className="bmb-checkout-test">
+                {t.test}
+              </p>
+            )}
 
             <h2>{t.amount}</h2>
 
@@ -489,15 +509,44 @@ export default function DonationCheckout() {
                       setError("");
                     }}
                   />
-                  <span>{termsText[language]}</span>
+                  <span>
+                    {termsText[language]}
+                    {" "}
+                    <a
+                      href={`/condiciones-de-donacion?lang=${language}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        color: "#00513b",
+                        textDecoration: "underline",
+                      }}
+                    >
+                      {{
+                        es: "Consultar condiciones",
+                        en: "Read the terms",
+                        bg: "Вижте условията",
+                      }[language]}
+                    </a>
+                  </span>
                 </label>
+
+                <DonationSecurity
+                  key={`${language}-${securityVersion}`}
+                  language={language}
+                  onToken={setSecurityToken}
+                />
 
                 {error && <p role="alert">{error}</p>}
 
                 <button
                   type="submit"
                   className="bmb-donate bmb-checkout-primary"
-                  disabled={busy || !stripePromise || !termsAccepted}
+                  disabled={
+                    busy ||
+                    !stripePromise ||
+                    !termsAccepted ||
+                    !securityToken
+                  }
                 >
                   {busy ? t.loading : t.next}
                   <span aria-hidden="true">→</span>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isPaymentEnabled } from "@/lib/payments/environment";
 import DonationCheckout from
   "@/components/donations/DonationCheckout";
 
@@ -8,10 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function DonationPage() {
-  if (
-    process.env.NODE_ENV !== "development" ||
-    process.env.STRIPE_PAYMENT_MODE !== "test"
-  ) {
+  if (!isPaymentEnabled()) {
     return (
       <main className="bmb-section bmb-shell">
         <h1>Donaciones / Donations / Дарения</h1>

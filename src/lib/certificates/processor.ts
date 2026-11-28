@@ -1,4 +1,5 @@
 import "server-only";
+import { getPaymentEnvironment } from "../payments/environment";
 import { createHash } from "node:crypto";
 
 import {
@@ -16,12 +17,7 @@ import { sendCertificate } from "./mailer";
 export async function processCertificate(
   donationId: string
 ) {
-  if (
-    process.env.NODE_ENV === "production" ||
-    process.env.STRIPE_PAYMENT_MODE !== "test"
-  ) {
-    throw new Error("CERTIFICATE_PROCESSOR_DISABLED");
-  }
+  const environment = getPaymentEnvironment();
 
   let processed = 0;
 
@@ -37,7 +33,7 @@ export async function processCertificate(
             name: job.beneficiary_name,
             folio: job.folio,
             date: new Date(job.donation_paid_at),
-            environment: "test",
+            environment,
           });
 
           await archiveCertificate({
@@ -93,7 +89,7 @@ export async function processCertificate(
             folio: delivery.folio,
             bytes,
             idempotencyKey: delivery.idempotency_key,
-            environment: "test",
+            environment,
           });
 
           await acceptCertificateDelivery({

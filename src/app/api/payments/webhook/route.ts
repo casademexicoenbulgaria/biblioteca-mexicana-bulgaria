@@ -1,11 +1,16 @@
 import {
+  readLimitedBody,
+  PayloadTooLarge,
+} from "@/lib/payments/request-body";
+import {
   processCertificate,
 } from "@/lib/certificates/processor";
 import {
-  confirmTestPayment,
+  confirmPayment,
 } from "@/lib/payments/database";
 import { NextResponse } from "next/server";
-import { getTestStripe } from "@/lib/payments/stripe";
+import { getStripe } from "@/lib/payments/stripe";
+import { getPaymentEnvironment } from "@/lib/payments/environment";
 import { createHash } from "node:crypto";
 
 export async function POST(request: Request) {
@@ -13,10 +18,11 @@ export async function POST(request: Request) {
     "Cache-Control": "no-store",
   };
 
-  if (
-    process.env.STRIPE_PAYMENT_MODE !== "test" ||
-    process.env.NODE_ENV === "production"
-  ) {
+  let environment: "test" | "live";
+
+  try {
+    environment = getPaymentEnvironment();
+  } catch {
     return NextResponse.json(
       { error: "WEBHOOK_DISABLED" },
       { status: 503, headers }
@@ -33,16 +39,22 @@ export async function POST(request: Request) {
     );
   }
 
-  const body = await request.text();
+  let body: string;
 
-  if (Buffer.byteLength(body, "utf8") > 262144) {
+  try {
+    body = await readLimitedBody(request, 262144);
+  } catch (error) {
     return NextResponse.json(
-      { error: "PAYLOAD_TOO_LARGE" },
-      { status: 413, headers }
+      { error: "INVALID_WEBHOOK_BODY" },
+      {
+        status: error instanceof PayloadTooLarge
+          ? 413 : 400,
+        headers,
+      }
     );
   }
 
-  const stripe = getTestStripe();
+  const stripe = getStripe();
 
   let event;
 
@@ -59,7 +71,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (event.livemode) {
+  if (event.livemode !== (environment === "live")) {
     return NextResponse.json(
       { error: "INVALID_ENVIRONMENT" },
       { status: 400, headers }
@@ -86,9 +98,9 @@ export async function POST(request: Request) {
   }
 
   if (
-    intent.livemode ||
+    intent.livemode !== (environment === "live") ||
     intent.status !== "succeeded" ||
-    intent.metadata.environment !== "test" ||
+    intent.metadata.environment !== environment ||
     !intent.metadata.donation_id ||
     intent.amount_received !== intent.amount ||
     !["eur", "mxn"].includes(intent.currency)
@@ -104,7 +116,7 @@ export async function POST(request: Request) {
     .digest("hex");
 
   try {
-    const result = await confirmTestPayment({
+    const result = await confirmPayment({
       eventId: event.id,
       paymentIntentId: intent.id,
       donationId: intent.metadata.donation_id,

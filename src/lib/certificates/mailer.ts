@@ -1,4 +1,5 @@
 import "server-only";
+import { requirePaymentEnvironment } from "../payments/environment";
 import { Resend } from "resend";
 
 const messages = {
@@ -51,12 +52,12 @@ export async function sendCertificate(input: {
     throw new Error("CERTIFICATE_EMAIL_NOT_CONFIGURED");
   }
 
-  if (input.environment !== "test") {
-    throw new Error("LIVE_CERTIFICATE_DISABLED");
-  }
+  requirePaymentEnvironment(input.environment);
+
+  const isTest = input.environment === "test";
 
   if (
-    input.email.toLowerCase() !== contact.toLowerCase()
+    isTest && input.email.toLowerCase() !== contact.toLowerCase()
   ) {
     throw new Error("TEST_RECIPIENT_ONLY");
   }
@@ -72,7 +73,7 @@ export async function sendCertificate(input: {
       from,
       to: [input.email],
       replyTo: contact,
-      subject: `[TEST] ${t.subject}`,
+      subject: isTest ? `[TEST] ${t.subject}` : t.subject,
       html: `
         <div style="background:#F5F0E6;padding:32px">
           <div style="max-width:620px;margin:auto;
@@ -84,9 +85,10 @@ export async function sendCertificate(input: {
               Un monumento vivo de la literatura mexicana
             </p>
             <hr style="border:0;border-top:1px solid #A58C56">
+            ${isTest ? `
             <p style="color:#CE1126">
               DOCUMENTO DE PRUEBA — TEST DOCUMENT
-            </p>
+            </p>` : ""}
             <p>${t.greeting} ${name},</p>
             <p>${t.body}</p>
             <p>${t.attachment}</p>

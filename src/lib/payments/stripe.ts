@@ -1,16 +1,33 @@
 import "server-only";
 import Stripe from "stripe";
 
-export function getTestStripe(): Stripe {
-  const key = process.env.STRIPE_SECRET_KEY;
-  const mode = process.env.STRIPE_PAYMENT_MODE;
+import {
+  getPaymentEnvironment,
+  requirePaymentEnvironment,
+} from "./environment";
 
-  if (mode !== "test" || !key?.startsWith("sk_test_")) {
-    throw new Error("Stripe test mode required");
+export function getStripe(): Stripe {
+  const environment = getPaymentEnvironment();
+  const key = process.env.STRIPE_SECRET_KEY;
+
+  const prefix =
+    environment === "live"
+      ? "sk_live_"
+      : "sk_test_";
+
+  if (!key?.startsWith(prefix)) {
+    throw new Error("Stripe credential environment mismatch");
   }
 
-  return new Stripe(key, {
-    maxNetworkRetries: 2,
-    timeout: 15000,
-  });
+  return new Stripe(key);
+}
+
+export function getTestStripe(): Stripe {
+  requirePaymentEnvironment("test");
+  return getStripe();
+}
+
+export function getLiveStripe(): Stripe {
+  requirePaymentEnvironment("live");
+  return getStripe();
 }

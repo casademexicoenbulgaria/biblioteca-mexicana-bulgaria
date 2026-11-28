@@ -1,10 +1,18 @@
+import {
+  verifyTurnstile,
+} from "@/lib/contact/turnstile";
+import {
+  readLimitedBody,
+  PayloadTooLarge,
+} from "@/lib/payments/request-body";
 import { NextResponse } from "next/server";
 import {
   registerDonation,
   registerPaymentIntent,
   findRegisteredPaymentIntent,
 } from "@/lib/payments/database";
-import { getTestStripe } from "@/lib/payments/stripe";
+import { getStripe } from "@/lib/payments/stripe";
+import { getPaymentEnvironment } from "@/lib/payments/environment";
 import { checkoutSchema } from
   "@/lib/payments/checkout-schema";
 
@@ -14,10 +22,11 @@ export async function POST(request: Request) {
     "Cache-Control": "no-store",
   };
 
-  if (
-    process.env.STRIPE_PAYMENT_MODE !== "test" ||
-    process.env.NODE_ENV === "production"
-  ) {
+  let environment: "test" | "live";
+
+  try {
+    environment = getPaymentEnvironment();
+  } catch {
     return NextResponse.json(
       { error: "PAYMENTS_DISABLED" },
       { status: 503, headers }
@@ -60,8 +69,50 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json();
-    const result = checkoutSchema.safeParse(body);
+    if (
+      request.headers.get("content-type")
+        ?.split(";")[0].trim().toLowerCase()
+        !== "application/json"
+    ) {
+      return NextResponse.json(
+        { error: "INVALID_CONTENT_TYPE" },
+        { status: 415, headers }
+      );
+    }
+
+    let body: unknown;
+
+    try {
+      body = JSON.parse(
+        await readLimitedBody(request, 16384)
+      );
+    } catch (error) {
+      return NextResponse.json(
+        { error: "INVALID_REQUEST_BODY" },
+        {
+          status: error instanceof PayloadTooLarge
+            ? 413 : 400,
+          headers,
+        }
+      );
+    }
+    if (
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body)
+    ) {
+      return NextResponse.json(
+        { error: "INVALID_DONATION" },
+        { status: 400, headers }
+      );
+    }
+
+    const {
+      turnstileToken,
+      ...checkoutBody
+    } = body as Record<string, unknown>;
+
+    const result = checkoutSchema.safeParse(checkoutBody);
 
     if (!result.success) {
       return NextResponse.json(
@@ -70,8 +121,18 @@ export async function POST(request: Request) {
       );
     }
 
+    if (
+      typeof turnstileToken !== "string" ||
+      !await verifyTurnstile(turnstileToken, "donation")
+    ) {
+      return NextResponse.json(
+        { error: "SECURITY_VERIFICATION_FAILED" },
+        { status: 403, headers }
+      );
+    }
+
     const data = result.data.donation;
-    const stripe = getTestStripe();
+    const stripe = getStripe();
 
     const registered = await registerDonation(result.data);
 
@@ -96,30 +157,32 @@ export async function POST(request: Request) {
         amount: data.amountMinor,
         currency: data.currency.toLowerCase(),
         description:
-          "Biblioteca Mexicana en Bulgaria - TEST",
+          environment === "test"
+            ? "Biblioteca Mexicana en Bulgaria - TEST"
+            : "Biblioteca Mexicana en Bulgaria",
         metadata: {
           project: "biblioteca-mexicana-bulgaria",
           donation_mode: "free_contribution",
           language: data.language,
-          environment: "test",
+          environment,
           request_id: data.requestId,
           donation_id: registered.donationId,
         },
       },
       {
-        idempotencyKey: `bmb-test-${data.requestId}`,
+        idempotencyKey: `bmb-${environment}-${data.requestId}`,
       }
     );
 
     if (
-      intent.livemode ||
+      intent.livemode !== (environment === "live") ||
       intent.status === "succeeded" ||
       intent.status === "canceled" ||
       intent.status === "processing" ||
       intent.status === "requires_capture" ||
       intent.metadata.project !==
         "biblioteca-mexicana-bulgaria" ||
-      intent.metadata.environment !== "test" ||
+      intent.metadata.environment !== environment ||
       intent.metadata.donation_id !==
         registered.donationId ||
       intent.metadata.request_id !== data.requestId ||

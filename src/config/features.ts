@@ -1,5 +1,7 @@
 export const features = {
-  freeDonationLink: process.env.NODE_ENV === "development",
+  freeDonationLink:
+    process.env.NODE_ENV === "development" ||
+    process.env.NEXT_PUBLIC_BMB_DONATIONS_ENABLED === "true",
   integratedCheckout: false,
   mexicanPesoPayments: false,
   bookCatalogue: false,

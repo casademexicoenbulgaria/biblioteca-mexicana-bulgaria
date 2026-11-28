@@ -1,7 +1,8 @@
 import "server-only";
 
 export async function verifyTurnstile(
-  token: string
+  token: string,
+  action: "contact" | "donation" = "contact"
 ): Promise<boolean> {
   const testing = process.env.NODE_ENV === "development";
 
@@ -41,6 +42,6 @@ export async function verifyTurnstile(
   return (
     result.success === true &&
     result.hostname === "bibliotecamexicana.org" &&
-    result.action === "contact"
+    result.action === action
   );
 }

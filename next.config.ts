@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
 
   outputFileTracingIncludes: {
+    "/api/cron/certificates": [
+      "./node_modules/@fontsource/eb-garamond/files/*400*.woff",
+      "./public/branding/fundacion-oficial.jpeg",
+      "./certs/prod-ca-2021.crt",
+    ],
     "/api/payments/webhook": [
       "./node_modules/@fontsource/eb-garamond/files/*400*.woff",
       "./public/branding/fundacion-oficial.jpeg",

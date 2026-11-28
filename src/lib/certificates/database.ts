@@ -1,37 +1,10 @@
 import "server-only";
-import { Pool } from "pg";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { getFinancialPool } from "../payments/financial-pool";
+import { getPaymentEnvironment } from "../payments/environment";
 
-let pool: Pool | undefined;
 
 export function getCertificatePool() {
-  if (!pool) {
-    pool = new Pool({
-      host: process.env.BMB_CERTIFICATE_DB_HOST,
-      port: Number(
-        process.env.BMB_CERTIFICATE_DB_PORT || 5432
-      ),
-      database: process.env.BMB_CERTIFICATE_DB_NAME,
-      user: process.env.BMB_CERTIFICATE_DB_USER,
-      password: process.env.BMB_CERTIFICATE_DB_PASSWORD,
-      ssl: {
-        ca: readFileSync(
-          join(process.cwd(), "certs", "prod-ca-2021.crt"),
-          "utf8"
-        ),
-        rejectUnauthorized: true,
-      },
-      max: 1,
-      idleTimeoutMillis: 5000,
-      connectionTimeoutMillis: 10000,
-      statement_timeout: 15000,
-      application_name: "bmb-certificates",
-      allowExitOnIdle: true,
-    });
-  }
-
-  return pool;
+  return getFinancialPool("certificate");
 }
 
 export async function archiveCertificate(input: {
@@ -72,7 +45,7 @@ export async function archiveCertificate(input: {
        JOIN library.donations d
          ON d.id = c.donation_id
        WHERE c.id = $1
-         AND d.payment_environment = 'test'
+         AND d.payment_environment = '${getPaymentEnvironment()}'
          AND d.status = 'paid'
        FOR UPDATE OF c`,
       [input.certificateId]
@@ -165,7 +138,7 @@ export async function claimCertificateJob(
        JOIN library.donations d
          ON d.id = c.donation_id
        WHERE d.id = $1
-         AND d.payment_environment = 'test'
+         AND d.payment_environment = '${getPaymentEnvironment()}'
          AND d.status = 'paid'
          AND j.attempts < j.max_attempts
          AND (
@@ -325,7 +298,7 @@ export async function getCertificateDelivery(input: {
        AND e.delivery_type = 'automatic'
        AND c.status = 'archived'
        AND d.status = 'paid'
-       AND d.payment_environment = 'test'`,
+       AND d.payment_environment = '${getPaymentEnvironment()}'`,
     [
       input.certificateId,
       input.jobId,
@@ -408,4 +381,57 @@ export async function acceptCertificateDelivery(input: {
   } finally {
     client.release();
   }
+}
+
+export async function recoverExpiredCertificateJobs() {
+  const result = await getCertificatePool().query(
+    `UPDATE library.certificate_jobs j
+     SET status = 'dead_letter',
+         locked_at = NULL,
+         lock_token = NULL,
+         last_error = 'CERTIFICATE_ATTEMPTS_EXHAUSTED'
+     FROM library.certificates c
+     JOIN library.donations d
+       ON d.id = c.donation_id
+     WHERE j.certificate_id = c.id
+       AND d.payment_environment = $1
+       AND d.status = 'paid'
+       AND j.status = 'processing'
+       AND j.attempts >= j.max_attempts
+       AND j.locked_at < now() - interval '15 minutes'`,
+    [getPaymentEnvironment()]
+  );
+
+  return result.rowCount ?? 0;
+}
+
+export async function listPendingCertificateDonations() {
+  const result = await getCertificatePool().query(
+    `SELECT DISTINCT d.id AS donation_id
+     FROM library.certificate_jobs j
+     JOIN library.certificates c
+       ON c.id = j.certificate_id
+     JOIN library.donations d
+       ON d.id = c.donation_id
+     WHERE d.payment_environment = $1
+       AND d.status = 'paid'
+       AND j.attempts < j.max_attempts
+       AND (
+         (
+           j.status IN ('pending', 'failed')
+           AND j.next_attempt_at <= now()
+         )
+         OR (
+           j.status = 'processing'
+           AND j.locked_at < now() - interval '15 minutes'
+         )
+       )
+     ORDER BY d.id
+     LIMIT 10`,
+    [getPaymentEnvironment()]
+  );
+
+  return result.rows.map(
+    row => row.donation_id as string
+  );
 }
