@@ -210,7 +210,17 @@ export async function POST(request: Request) {
       { headers }
     );
 
-  } catch {
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "DONATION_RATE_LIMIT"
+    ) {
+      return NextResponse.json(
+        { error: "DONATION_RATE_LIMIT" },
+        { status: 429, headers }
+      );
+    }
+
     return NextResponse.json(
       { error: "PAYMENT_INITIALIZATION_FAILED" },
       { status: 500, headers }

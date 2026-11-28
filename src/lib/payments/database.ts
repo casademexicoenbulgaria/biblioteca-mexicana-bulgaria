@@ -70,6 +70,29 @@ export async function registerDonation(
       };
     }
 
+    await client.query(
+      "SELECT pg_advisory_xact_lock(42681, 31)"
+    );
+
+    const frequency = await client.query(
+      `SELECT count(*)::int AS total,
+              count(*) FILTER (
+                WHERE lower(donor_email_snapshot) = lower($1)
+              )::int AS individual
+       FROM library.donations
+       WHERE payment_environment = $2
+         AND created_at >= now() - interval '1 hour'`,
+      [email, getPaymentEnvironment()]
+    );
+
+    if (
+      Number(frequency.rows[0].total) >= 120 ||
+      (identified &&
+       Number(frequency.rows[0].individual) >= 5)
+    ) {
+      throw new Error("DONATION_RATE_LIMIT");
+    }
+
     let donorId: string | null = null;
 
     if (identified) {
@@ -340,6 +363,7 @@ export async function confirmPayment(input: {
               p.status AS payment_status,
               d.status AS donation_status,
               d.amount_minor AS donation_amount,
+              d.currency AS donation_currency,
               d.payment_environment
        FROM library.payments p
        JOIN library.donations d
@@ -347,7 +371,7 @@ export async function confirmPayment(input: {
        WHERE p.provider = 'stripe'
          AND p.environment = '${getPaymentEnvironment()}'
          AND p.provider_payment_intent_id = $1
-       FOR UPDATE OF p, d`,
+       `,
       [input.paymentIntentId]
     );
 
@@ -359,6 +383,7 @@ export async function confirmPayment(input: {
       row.payment_environment !== getPaymentEnvironment() ||
       Number(row.amount_minor) !== input.amountMinor ||
       Number(row.donation_amount) !== input.amountMinor ||
+        row.donation_currency !== input.currency ||
       row.currency !== input.currency
     ) {
       throw new Error("CONFIRMED_PAYMENT_MISMATCH");
@@ -368,21 +393,31 @@ export async function confirmPayment(input: {
       row.payment_status === "pending" &&
       row.donation_status === "pending_payment"
     ) {
-      await client.query(
-        `UPDATE library.payments
+      const paymentUpdate = await client.query(
+`UPDATE library.payments
          SET status = 'succeeded',
              confirmed_at = now()
-         WHERE id = $1`,
+         WHERE id = $1
+           AND status = 'pending'`,
         [row.id]
       );
 
-      await client.query(
-        `UPDATE library.donations
+      if (paymentUpdate.rowCount !== 1) {
+        throw new Error("PAYMENT_UPDATE_CONFLICT");
+      }
+
+      const donationUpdate = await client.query(
+`UPDATE library.donations
          SET status = 'paid',
              paid_at = now()
-         WHERE id = $1`,
+         WHERE id = $1
+           AND status = 'pending_payment'`,
         [input.donationId]
       );
+
+      if (donationUpdate.rowCount !== 1) {
+        throw new Error("DONATION_UPDATE_CONFLICT");
+      }
 
     } else if (
       row.payment_status !== "succeeded" ||
