@@ -10,12 +10,12 @@ export function getStripe(): Stripe {
   const environment = getPaymentEnvironment();
   const key = process.env.STRIPE_SECRET_KEY;
 
-  const prefix =
+  const prefixes =
     environment === "live"
-      ? "sk_live_"
-      : "sk_test_";
+      ? ["rk_live_", "sk_live_"]
+      : ["rk_test_", "sk_test_"];
 
-  if (!key?.startsWith(prefix)) {
+  if (!key || !prefixes.some(prefix => key.startsWith(prefix))) {
     throw new Error("Stripe credential environment mismatch");
   }
 
