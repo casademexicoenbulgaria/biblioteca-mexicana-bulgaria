@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import {
   verifyTurnstile,
 } from "@/lib/contact/turnstile";
@@ -31,6 +32,33 @@ export async function POST(request: Request) {
       { error: "PAYMENTS_DISABLED" },
       { status: 503, headers }
     );
+  }
+
+  if (
+    environment === "live" &&
+    process.env.NEXT_PUBLIC_BMB_DONATIONS_ENABLED !== "true"
+  ) {
+    const secret = process.env.BMB_PAYMENT_PREVIEW_SECRET ?? "";
+
+    const cookie = (request.headers.get("cookie") ?? "")
+      .split(";")
+      .map(value => value.trim())
+      .find(value => value.startsWith("bmb_payment_preview="))
+      ?.slice("bmb_payment_preview=".length) ?? "";
+
+    if (
+      !/^[a-f0-9]{64}$/.test(secret) ||
+      !/^[a-f0-9]{64}$/.test(cookie) ||
+      !timingSafeEqual(
+        Buffer.from(secret),
+        Buffer.from(cookie)
+      )
+    ) {
+      return NextResponse.json(
+        { error: "DONATIONS_NOT_PUBLIC" },
+        { status: 403, headers }
+      );
+    }
   }
 
   const allowedOrigin = process.env.NEXT_PUBLIC_SITE_URL;
