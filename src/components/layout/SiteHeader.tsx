@@ -15,6 +15,7 @@ export default function SiteHeader() {
           <Link href="/#biblioteca">El proyecto</Link>
           <Link href="/#letras">Nuestras letras</Link>
           <Link href="/#catalogo">Catálogo</Link>
+          <Link href="/contacto">Contacto</Link>
         </nav>
 
         <DonateLink />

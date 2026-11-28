@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { institution } from "@/config/institution";
 import DonateLink from
   "@/components/donations/DonateLink";
@@ -27,6 +28,14 @@ export default function SiteFooter() {
           © 2026 {institution.foundation}
         </div>
       </div>
-    </footer>
+      <div style={{
+          textAlign: "center",
+          padding: "20px 16px"
+        }}>
+          <Link href="/contacto">
+            Contacto · Contact · Контакти
+          </Link>
+        </div>
+      </footer>
   );
 }
