@@ -16,6 +16,7 @@ import { institution } from "@/config/institution";
 import { features } from "@/config/features";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://bibliotecamexicana.org"),
   title: {
     default: institution.name,
     template: `%s | ${institution.name}`,
@@ -33,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es">
+    <html lang="es" data-scroll-behavior="smooth">
       <body>
         <SiteHeader />
         {children}

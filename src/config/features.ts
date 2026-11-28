@@ -1,5 +1,5 @@
 export const features = {
-  freeDonationLink: true,
+  freeDonationLink: process.env.NODE_ENV === "development",
   integratedCheckout: false,
   mexicanPesoPayments: false,
   bookCatalogue: false,
@@ -8,5 +8,5 @@ export const features = {
   publicBenefactors: false,
   automaticRecognition: false,
   physicalInventory: false,
-  searchIndexing: false,
+  searchIndexing: process.env.NEXT_PUBLIC_SITE_URL === "https://bibliotecamexicana.org",
 } as const;
