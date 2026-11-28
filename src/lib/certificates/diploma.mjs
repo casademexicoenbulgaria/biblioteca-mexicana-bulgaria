@@ -1,9 +1,15 @@
 import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
+import { join } from "node:path";
 
-const require = createRequire(import.meta.url);
+const fontDirectory = join(
+  process.cwd(),
+  "node_modules",
+  "@fontsource",
+  "eb-garamond",
+  "files"
+);
 
 export async function generateDiploma({
   name,
@@ -31,9 +37,7 @@ export async function generateDiploma({
     "cyrillic",
     "cyrillic-ext",
   ]) {
-    const path = require.resolve(
-      `@fontsource/eb-garamond/files/eb-garamond-${subset}-400-normal.woff`
-    );
+    const path = join(fontDirectory, `eb-garamond-${subset}-400-normal.woff`);
 
     fonts.push(
       await pdf.embedFont(
@@ -219,9 +223,7 @@ export async function generateDiploma({
   ]) {
     italicFonts.push(
       await pdf.embedFont(
-        await readFile(require.resolve(
-          `@fontsource/eb-garamond/files/eb-garamond-${subset}-400-italic.woff`
-        )),
+        await readFile(join(fontDirectory, `eb-garamond-${subset}-400-italic.woff`)),
         { subset: true }
       )
     );

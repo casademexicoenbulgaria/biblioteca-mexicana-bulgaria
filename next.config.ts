@@ -3,6 +3,20 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+
+  outputFileTracingIncludes: {
+    "/api/payments/webhook": [
+      "./node_modules/@fontsource/eb-garamond/files/*400*.woff",
+      "./public/branding/fundacion-oficial.jpeg",
+      "./certs/prod-ca-2021.crt",
+    ],
+    "/api/payments/intent": [
+      "./certs/prod-ca-2021.crt",
+    ],
+    "/api/contact": [
+      "./certs/prod-ca-2021.crt",
+    ],
+  },
 };
 
 export default nextConfig;

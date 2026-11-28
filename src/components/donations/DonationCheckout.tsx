@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  DONATION_TERMS_VERSION,
+} from "@/lib/payments/checkout-schema";
+
 import InstitutionalExLibris from "@/components/branding/InstitutionalExLibris";
 
 
@@ -205,6 +209,15 @@ export default function DonationCheckout() {
     });
 
 
+  const [termsAccepted, setTermsAccepted] =
+    useState(false);
+
+  const termsText = {
+    es: "He leído y acepto las condiciones de donación.",
+    en: "I have read and accept the donation terms.",
+    bg: "Прочетох и приемам условията за дарение.",
+  };
+
   const [secret, setSecret] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -235,7 +248,7 @@ export default function DonationCheckout() {
             }
       );
 
-    if (!validatedBenefactor.success) {
+    if (!validatedBenefactor.success || !termsAccepted) {
       setError(t.invalid);
       return;
     }
@@ -260,8 +273,14 @@ export default function DonationCheckout() {
     setBusy(true);
     setError("");
 
-    const fingerprint =
-      `${currency}:${minor}:${language}`;
+    const fingerprint = JSON.stringify({
+      currency,
+      amountMinor: minor,
+      language,
+      benefactor: validatedBenefactor.data,
+      termsVersion: DONATION_TERMS_VERSION,
+      termsAccepted,
+    });
 
     if (attempt.current.fingerprint !== fingerprint) {
       attempt.current = {
@@ -279,10 +298,15 @@ export default function DonationCheckout() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            requestId: attempt.current.id,
-            amountMinor: minor,
-            currency,
-            language,
+            donation: {
+              requestId: attempt.current.id,
+              amountMinor: minor,
+              currency,
+              language,
+            },
+            benefactor: validatedBenefactor.data,
+            termsAccepted,
+            termsVersion: DONATION_TERMS_VERSION,
           }),
         }
       );
@@ -448,12 +472,32 @@ export default function DonationCheckout() {
                   disabled={busy}
                 />
 
+                <label style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: "10px",
+                  fontSize: "14px",
+                  lineHeight: 1.5,
+                }}>
+                  <input
+                    type="checkbox"
+                    checked={termsAccepted}
+                    disabled={busy}
+                    required
+                    onChange={(e) => {
+                      setTermsAccepted(e.target.checked);
+                      setError("");
+                    }}
+                  />
+                  <span>{termsText[language]}</span>
+                </label>
+
                 {error && <p role="alert">{error}</p>}
 
                 <button
                   type="submit"
                   className="bmb-donate bmb-checkout-primary"
-                  disabled={busy || !stripePromise}
+                  disabled={busy || !stripePromise || !termsAccepted}
                 >
                   {busy ? t.loading : t.next}
                   <span aria-hidden="true">→</span>

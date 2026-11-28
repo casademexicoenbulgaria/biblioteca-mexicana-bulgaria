@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
+import {
+  registerDonation,
+  registerPaymentIntent,
+  findRegisteredPaymentIntent,
+} from "@/lib/payments/database";
 import { getTestStripe } from "@/lib/payments/stripe";
-import { donationSchema } from
-  "@/lib/payments/donation-schema";
+import { checkoutSchema } from
+  "@/lib/payments/checkout-schema";
 
 
 export async function POST(request: Request) {
@@ -56,7 +61,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const result = donationSchema.safeParse(body);
+    const result = checkoutSchema.safeParse(body);
 
     if (!result.success) {
       return NextResponse.json(
@@ -65,10 +70,28 @@ export async function POST(request: Request) {
       );
     }
 
-    const data = result.data;
+    const data = result.data.donation;
     const stripe = getTestStripe();
 
-    const intent = await stripe.paymentIntents.create(
+    const registered = await registerDonation(result.data);
+
+    const previousIntent =
+      await findRegisteredPaymentIntent(
+        registered.donationId
+      );
+
+    if (
+      previousIntent &&
+      previousIntent.status !== "pending"
+    ) {
+      throw new Error("PAYMENT_NOT_PENDING");
+    }
+
+    const intent = previousIntent
+      ? await stripe.paymentIntents.retrieve(
+          previousIntent.provider_payment_intent_id
+        )
+      : await stripe.paymentIntents.create(
       {
         amount: data.amountMinor,
         currency: data.currency.toLowerCase(),
@@ -80,6 +103,7 @@ export async function POST(request: Request) {
           language: data.language,
           environment: "test",
           request_id: data.requestId,
+          donation_id: registered.donationId,
         },
       },
       {
@@ -87,9 +111,31 @@ export async function POST(request: Request) {
       }
     );
 
-    if (intent.livemode || !intent.client_secret) {
+    if (
+      intent.livemode ||
+      intent.status === "succeeded" ||
+      intent.status === "canceled" ||
+      intent.status === "processing" ||
+      intent.status === "requires_capture" ||
+      intent.metadata.project !==
+        "biblioteca-mexicana-bulgaria" ||
+      intent.metadata.environment !== "test" ||
+      intent.metadata.donation_id !==
+        registered.donationId ||
+      intent.metadata.request_id !== data.requestId ||
+      !intent.client_secret ||
+      intent.amount !== data.amountMinor ||
+      intent.currency !== data.currency.toLowerCase()
+    ) {
       throw new Error("Invalid payment intent");
     }
+
+    await registerPaymentIntent({
+      donationId: registered.donationId,
+      paymentIntentId: intent.id,
+      amountMinor: data.amountMinor,
+      currency: data.currency,
+    });
 
     return NextResponse.json(
       {
