@@ -42,8 +42,7 @@ const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = typeof key === "string" && (
   process.env.NODE_ENV === "development"
     ? key?.startsWith("pk_test_")
-    : process.env.NEXT_PUBLIC_BMB_DONATIONS_ENABLED === "true"
-      && key?.startsWith("pk_live_")
+    : key?.startsWith("pk_live_")
 )
   ? loadStripe(key)
   : null;

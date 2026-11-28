@@ -102,6 +102,8 @@ export async function POST(request: Request) {
     intent.status !== "succeeded" ||
     intent.metadata.environment !== environment ||
     !intent.metadata.donation_id ||
+    intent.metadata.request_id !== intent.metadata.donation_id ||
+    intent.metadata.donation_mode !== "free_contribution" ||
     intent.amount_received !== intent.amount ||
     !["eur", "mxn"].includes(intent.currency)
   ) {
