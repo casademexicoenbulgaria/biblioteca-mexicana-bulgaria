@@ -1,3 +1,6 @@
+import FloatingDonate from
+  "@/components/donations/FloatingDonate";
+
 import type { Metadata } from "next";
 
 import "@fontsource-variable/eb-garamond";
@@ -39,6 +42,7 @@ export default function RootLayout({
         <SiteHeader />
         {children}
         <SiteFooter />
+        <FloatingDonate />
       </body>
     </html>
   );
