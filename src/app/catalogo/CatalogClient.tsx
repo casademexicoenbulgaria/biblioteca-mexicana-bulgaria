@@ -13,7 +13,53 @@ type Edition = {
   publication_year: number | null;
   page_count: number | null;
   collection_status: string;
+  cover_url?: string | null;
 };
+
+function BookCover({
+  book,
+  index
+}: {
+  book: Edition;
+  index: number;
+}) {
+  const [failedUrl, setFailedUrl] =
+    useState<string | null>(null);
+
+  const url = book.cover_url;
+
+  const valid = typeof url === "string" &&
+    url.startsWith(
+      "https://images.isbndb.com/covers/"
+    ) &&
+    failedUrl !== url;
+
+  return (
+    <div
+      className={styles.cover}
+      data-tone={index % 4}
+    >
+      {valid ? (
+        <img
+          className={styles.originalCover}
+          src={url}
+          alt={`Portada de ${book.title}`}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailedUrl(url)}
+        />
+      ) : (
+        <>
+          <span>LETRAS MEXICANAS</span>
+          <strong>{book.title}</strong>
+          <em>{book.author}</em>
+          <small>MÉXICO / BULGARIA</small>
+        </>
+      )}
+    </div>
+  );
+}
 
 function normalize(value: string) {
   return value
@@ -82,7 +128,10 @@ export default function CatalogClient() {
       );
 
       return terms.every((term) => content.includes(term));
-    });
+    }).sort((a, b) =>
+      Number(Boolean(b.cover_url)) -
+      Number(Boolean(a.cover_url))
+    );
   }, [editions, query]);
 
   return (
@@ -161,16 +210,7 @@ export default function CatalogClient() {
                 key={book.edition_id}
                 className={styles.book}
               >
-                <div
-                  className={styles.cover}
-                  data-tone={index % 4}
-                  aria-hidden="true"
-                >
-                  <span>LETRAS MEXICANAS</span>
-                  <strong>{book.title}</strong>
-                  <em>{book.author}</em>
-                  <small>MÉXICO / BULGARIA</small>
-                </div>
+                <BookCover book={book} index={index} />
 
                 <div className={styles.bookInfo}>
                   <p className={styles.author}>
@@ -220,8 +260,9 @@ export default function CatalogClient() {
             comercial.
           </p>
           <p>
-            Las composiciones tipográficas no reproducen
-            las portadas editoriales originales.
+            Las portadas editoriales disponibles se muestran
+            mediante nuestro colaborador bibliográfico ISBNdb.
+            Las demás son composiciones tipográficas CMB.
           </p>
           <Link href="/">Volver a la Biblioteca</Link>
         </footer>
