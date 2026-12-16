@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { institution } from "@/config/institution";
 import DonateLink from "@/components/donations/DonateLink";
 import LiteraryVoices from "@/components/editorial/LiteraryVoices";
@@ -164,7 +165,7 @@ export default function LibraryLanding() {
 
           <div>
             <p className={styles.kicker}>
-              03 / Próximamente
+              03 / Catálogo bibliográfico
             </p>
             <h2 className={styles.heading}>
               El universo de las
@@ -176,14 +177,14 @@ export default function LibraryLanding() {
                 escritores, sus obras y su legado.
               </p>
               <p>
-                El futuro catálogo permitirá seleccionar
-                libros y contribuir directamente a su
-                incorporación al acervo de la biblioteca.
+                Descubre nuestra selección de libros candidatos
+                a incorporarse al acervo permanente
+                de la Biblioteca Mexicana en Bulgaria.
               </p>
             </div>
-            <DonateLink secondary>
-              Contribuir desde ahora
-            </DonateLink>
+            <Link href="/catalogo" className={styles.catalogLink}>
+              Explorar el catálogo →
+            </Link>
           </div>
         </Reveal>
       </section>

@@ -343,3 +343,22 @@
     padding: 25px 0 0;
   }
 }
+
+.catalogLink {
+  display: inline-block;
+  background: #00513B;
+  color: #F5F0E6;
+  padding: 16px 28px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background .2s ease;
+}
+
+.catalogLink:hover {
+  background: #003D2D;
+}
+
+.catalogLink:focus-visible {
+  outline: 2px solid #00513B;
+  outline-offset: 4px;
+}

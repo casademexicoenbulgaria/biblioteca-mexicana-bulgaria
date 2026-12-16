@@ -1,0 +1,263 @@
+.page {
+  background: #f5f0e6;
+  color: #00513b;
+  min-height: 100vh;
+  font-family: var(--bmb-sans, sans-serif);
+}
+
+.container {
+  width: min(1240px, calc(100% - 80px));
+  margin: auto;
+  padding-bottom: 65px;
+}
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 24px 0;
+  border-bottom: 1px solid #a58c5680;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: 11px;
+}
+
+.hero {
+  padding: clamp(45px, 7vw, 95px) 0;
+  max-width: 1000px;
+}
+
+.kicker {
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 22px;
+}
+
+.hero h1 {
+  font-family: var(--bmb-serif, Georgia, serif);
+  font-size: clamp(50px, 7vw, 98px);
+  font-weight: 400;
+  line-height: .96;
+  letter-spacing: -.05em;
+}
+
+.hero h1 em {
+  color: #ce1126;
+  display: block;
+  font-weight: 400;
+}
+
+.intro {
+  max-width: 650px;
+  margin-top: 30px;
+  color: #34372d;
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+.searchArea {
+  border-block: 1px solid #a58c5680;
+  padding: 25px 0;
+  margin-bottom: 35px;
+}
+
+.searchArea label {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.searchArea input {
+  width: 100%;
+  padding: 16px 18px;
+  font: inherit;
+  font-size: 18px;
+  background: #fffdf7;
+  border: 1px solid #a58c56;
+  color: #00513b;
+  border-radius: 0;
+}
+
+.searchArea input:focus-visible {
+  outline: 2px solid #00513b;
+  outline-offset: 3px;
+}
+
+.count {
+  font-size: 14px;
+  margin-top: 15px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px;
+}
+
+.book {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-bottom: 1px solid #a58c5680;
+  padding-bottom: 25px;
+}
+
+.cover {
+  aspect-ratio: 4 / 4.8;
+  width: 68%;
+  margin: 0 auto 24px;
+  background: #00513b;
+  color: #f5f0e6;
+  border-left: 6px solid #0002;
+  box-shadow: 5px 8px 15px #00000018;
+  padding: 14%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cover[data-tone="1"] {
+  background: #783d35;
+}
+
+.cover[data-tone="2"] {
+  background: #344b5a;
+}
+
+.cover[data-tone="3"] {
+  background: #645439;
+}
+
+.cover span,
+.cover small {
+  font-size: 8px;
+  letter-spacing: .14em;
+}
+
+.cover strong {
+  font-family: var(--bmb-serif, Georgia, serif);
+  font-size: clamp(17px, 2vw, 30px);
+  font-weight: 400;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.cover em {
+  font-family: var(--bmb-serif, Georgia, serif);
+  font-size: 13px;
+}
+
+.bookInfo h2 {
+  font-family: var(--bmb-serif, Georgia, serif);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.05;
+  margin: 8px 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.author {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.metadata,
+.isbn {
+  color: #555044;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.status {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  margin-top: 15px;
+  color: #783d35;
+}
+
+.message,
+.more {
+  padding: 35px 0;
+  text-align: center;
+}
+
+.more button,
+.message button {
+  background: #00513b;
+  color: #f5f0e6;
+  border: 0;
+  padding: 14px 25px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.message button {
+  margin-top: 16px;
+}
+
+.footer {
+  margin-top: 65px;
+  padding-top: 25px;
+  border-top: 1px solid #a58c5680;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #555044;
+}
+
+.footer a {
+  display: inline-block;
+  margin-top: 20px;
+  color: #00513b;
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .container {
+    width: calc(100% - 36px);
+  }
+
+  .grid {
+    gap: 24px 18px;
+  }
+
+  .cover {
+    width: 90%;
+    padding: 10%;
+  }
+
+  .cover strong {
+    font-size: 18px;
+  }
+
+  .cover em {
+    font-size: 10px;
+  }
+
+  .bookInfo h2 {
+    font-size: 24px;
+  }
+
+  .masthead {
+    font-size: 9px;
+  }
+
+  .intro {
+    font-size: 17px;
+  }
+}
