@@ -1,0 +1,39 @@
+name: CMB UNAM OA preview checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/unam_oai_preview.py'
+      - 'tests/test_unam_oai_preview.py'
+      - '.github/workflows/unam-oai-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Check one live OAI page without exporting records
+        if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'cmb-int-003-unam-oai-preview')
+        shell: bash
+        run: |
+          set -euo pipefail
+          preview="$(mktemp)"
+          trap 'rm -f "$preview"' EXIT
+          python3 scripts/unam_oai_preview.py --pages 1 > "$preview"
+          python3 - "$preview" <<'PY'
+          import json, sys
+          with open(sys.argv[1]) as f:
+              result = json.load(f)
+          assert result["pages"] == 1
+          assert result["unique_records"] > 0
+          assert all(r["publication_allowed"] is False for r in result["records"])
+          print(json.dumps({k: result[k] for k in ("pages", "unique_records", "duplicate_identifiers", "complete")}))
+          print("Deleted notices:", sum(r["disposition"] == "deleted_notice" for r in result["records"]))
+          PY
