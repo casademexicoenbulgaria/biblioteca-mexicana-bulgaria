@@ -19,7 +19,6 @@ export default function FeaturedBookCarousel() {
   const [failed, setFailed] = useState<string[]>([]);
   const [paused, setPaused] = useState(false);
   const [interacting, setInteracting] = useState(false);
-  const [hovering, setHovering] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -40,6 +39,11 @@ export default function FeaturedBookCarousel() {
           seen.add(book.isbn13);
           return true;
         });
+        // Shuffle once per visit, without repeats until the full selection has rotated.
+        for (let i = approved.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [approved[i], approved[j]] = [approved[j], approved[i]];
+        }
         if (!controller.signal.aborted) setBooks(approved);
       } catch {
         // The landing page remains available even if the catalogue is offline.
@@ -60,10 +64,10 @@ export default function FeaturedBookCarousel() {
   const available = useMemo(() => books.filter(book => !failed.includes(book.isbn13)), [books, failed]);
 
   useEffect(() => {
-    if (available.length < 2 || paused || reducedMotion || interacting || hovering) return;
+    if (available.length < 2 || paused || reducedMotion || interacting) return;
     const timer = window.setInterval(() => setIndex(value => (value + 1) % available.length), 7000);
     return () => window.clearInterval(timer);
-  }, [available.length, paused, reducedMotion, interacting, hovering]);
+  }, [available.length, paused, reducedMotion, interacting]);
 
   if (!available.length) return null;
   const position = index % available.length;
@@ -74,9 +78,7 @@ export default function FeaturedBookCarousel() {
 
   return (
     <section className={styles.section} aria-label="Libros destacados de la Biblioteca"
-      onMouseEnter={() => setHovering(true)}
-      onMouseLeave={() => setHovering(false)}
-      onFocusCapture={() => setInteracting(true)}
+      onFocusCapture={event => setInteracting(event.target.matches(":focus-visible"))}
       onBlurCapture={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false);
       }}>
