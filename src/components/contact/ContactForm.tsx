@@ -74,7 +74,7 @@ export default function ContactForm() {
   // A public ISBN is only a suggested donation enquiry; never a payment.
   useEffect(() => {
     const isbn = new URLSearchParams(window.location.search).get("isbn");
-    if (!isbn || !/^\\d{13}$/.test(isbn)) return;
+    if (!isbn || !/^[0-9]{13}$/.test(isbn)) return;
     if (topicField.current && !topicField.current.value) {
       topicField.current.value = "donations";
     }
