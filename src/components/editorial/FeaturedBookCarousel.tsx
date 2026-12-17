@@ -15,6 +15,16 @@ type FeaturedBook = {
   suggested_donation_mxn_minor?: number | null;
 };
 
+function isOpenLibraryCover(url: string, isbn: string) {
+  return url === `https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false` ||
+    url === `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false` ||
+    /^https:\/\/covers\.openlibrary\.org\/b\/(?:id\/[1-9][0-9]*|olid\/OL[0-9]+M)-[ML]\.jpg\?default=false$/.test(url);
+}
+
+function hasApprovedCover(url: string, isbn: string) {
+  return url.startsWith("https://images.isbndb.com/covers/") || isOpenLibraryCover(url, isbn);
+}
+
 export default function FeaturedBookCarousel() {
   const [loading, setLoading] = useState(true);
   const [books, setBooks] = useState<FeaturedBook[]>([]);
@@ -37,7 +47,7 @@ export default function FeaturedBookCarousel() {
           if (!book || !/^[0-9]{13}$/.test(book.isbn13) ||
             typeof book.title !== "string" ||
             typeof book.cover_url !== "string" ||
-            !book.cover_url.startsWith("https://images.isbndb.com/covers/") ||
+            !hasApprovedCover(book.cover_url, book.isbn13) ||
             seen.has(book.isbn13)) return false;
           seen.add(book.isbn13);
           return true;
@@ -112,6 +122,7 @@ export default function FeaturedBookCarousel() {
             <Link href={`/catalogo#isbn-${book.isbn13}`} className={styles.details}>Ver ficha</Link>
           </div>
           <p className={styles.note}>Consulta el importe del libro y elige cuánto donar.</p>
+          {isOpenLibraryCover(book.cover_url, book.isbn13) && <p className={styles.note}>Portada: <a href={`https://openlibrary.org/isbn/${book.isbn13}`} target="_blank" rel="noopener noreferrer">Open Library</a></p>}
           {available.length > 1 && (
             <div className={styles.controls}>
               <button type="button" onClick={() => move(-1)} aria-label="Libro anterior">←</button>
