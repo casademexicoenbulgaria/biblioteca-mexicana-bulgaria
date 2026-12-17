@@ -196,14 +196,18 @@ function PaymentForm({
   );
 }
 
-export default function DonationCheckout({ preferredBook = null }: { preferredBook?: { isbn13: string; title: string } | null }) {
+export default function DonationCheckout({ preferredBook = null }: { preferredBook?: { isbn13: string; title: string; suggestedEurMinor: number | null; suggestedMxnMinor: number | null } | null }) {
   const [language, setLanguage] =
     useState<CheckoutLanguage>("es");
 
   const [currency, setCurrency] =
-    useState<Currency>("MXN");
+    useState<Currency>(preferredBook?.suggestedEurMinor != null ? "EUR" : "MXN");
 
-  const [amount, setAmount] = useState("500");
+  const [amount, setAmount] = useState(() => preferredBook?.suggestedEurMinor != null
+    ? (preferredBook.suggestedEurMinor / 100).toFixed(2)
+    : preferredBook?.suggestedMxnMinor != null ? (preferredBook.suggestedMxnMinor / 100).toFixed(2) : "500");
+  const suggestedMinor = currency === "EUR" ? preferredBook?.suggestedEurMinor : preferredBook?.suggestedMxnMinor;
+  const suggested = suggestedMinor == null ? null : suggestedMinor / 100;
 
   const [benefactor, setBenefactor] =
     useState<BenefactorDraft>({
@@ -425,7 +429,7 @@ export default function DonationCheckout({ preferredBook = null }: { preferredBo
             {preferredBook && <div className="bmb-checkout-total" style={{ fontSize: "16px", marginBottom: "1rem" }}>
               <strong>{preferredBook.title}</strong>
               <p>ISBN {preferredBook.isbn13}</p>
-              <p>{{ es: "Aportación voluntaria con preferencia por esta edición. Tú eliges la cantidad. No es una compra ni garantiza su adquisición.", en: "Voluntary contribution with a preference for this edition. Choose your amount. This is not a purchase and does not guarantee acquisition.", bg: "Доброволно дарение с предпочитание за това издание. Вие избирате сумата. Това не е покупка и не гарантира придобиването му." }[language]}</p>
+              <p>{{ es: "Aportación para incorporar esta edición a la Biblioteca. El precio y la disponibilidad son orientativos; puedes elegir otra cantidad.", en: "Contribution toward adding this edition to the Library. Price and availability are indicative; you may choose another amount.", bg: "Дарение за включване на това издание в библиотеката. Цената и наличността са ориентировъчни; можете да изберете друга сума." }[language]}</p>
             </div>}
             <h2>{t.amount}</h2>
 
@@ -446,7 +450,8 @@ export default function DonationCheckout({ preferredBook = null }: { preferredBo
                         aria-pressed={currency === c}
                         onClick={() => {
                           setCurrency(c);
-                          setAmount(c === "EUR" ? "25" : "500");
+                          const bookAmount = c === "EUR" ? preferredBook?.suggestedEurMinor : preferredBook?.suggestedMxnMinor;
+                          setAmount(bookAmount == null ? (c === "EUR" ? "25" : "500") : (bookAmount / 100).toFixed(2));
                           setError("");
                         }}
                       >
@@ -456,6 +461,14 @@ export default function DonationCheckout({ preferredBook = null }: { preferredBo
                   </div>
                 </fieldset>
 
+                {suggested !== null && <div>
+                  <button type="button" className="bmb-donate" disabled={busy}
+                    aria-pressed={Number(amount) === suggested}
+                    onClick={() => { setAmount(suggested.toFixed(2)); setError(""); }}>
+                    {{ es: "Donar este libro", en: "Donate this book", bg: "Дарете тази книга" }[language]} · {money(suggested, currency, language)}
+                  </button>
+                  <p>{{ es: "Importe sugerido: incluye el precio de referencia y la aportación logística. Puedes elegir otro importe.", en: "Suggested amount includes the reference book price and logistics contribution. You may choose another amount.", bg: "Препоръчителната сума включва ориентировъчната цена и логистичния принос. Можете да изберете друга сума." }[language]}</p>
+                </div>}
                 <div className="bmb-checkout-presets">
                   {presets[currency].map((n) => (
                     <button

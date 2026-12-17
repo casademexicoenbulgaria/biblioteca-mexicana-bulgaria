@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
-export type PreferredBook = { isbn13: string; title: string };
+export type PreferredBook = { isbn13: string; title: string; suggestedEurMinor: number | null; suggestedMxnMinor: number | null };
 
 // Only accept an edition already approved for display in the public catalogue.
 export async function findPreferredBook(isbn: string): Promise<PreferredBook | null> {
@@ -13,5 +13,12 @@ export async function findPreferredBook(isbn: string): Promise<PreferredBook | n
   const { data, error } = await client.rpc("cmb_library_public_catalog");
   if (error || !Array.isArray(data)) return null;
   const book = data.find((entry) => entry?.isbn13 === isbn && typeof entry.title === "string");
-  return book ? { isbn13: isbn, title: book.title } : null;
+  const valid = (value: unknown, min: number, max: number): number | null =>
+    typeof value === "number" && Number.isSafeInteger(value) && value >= min && value <= max ? value : null;
+  return book ? {
+    isbn13: isbn,
+    title: book.title,
+    suggestedEurMinor: valid(book.suggested_donation_eur_minor, 100, 1000000),
+    suggestedMxnMinor: valid(book.suggested_donation_mxn_minor, 2000, 20000000),
+  } : null;
 }

@@ -11,6 +11,7 @@ type FeaturedBook = {
   cover_url: string;
   publisher: string | null;
   publication_year: number | null;
+  suggested_donation_eur_minor?: number | null;
 };
 
 export default function FeaturedBookCarousel() {
@@ -72,6 +73,7 @@ export default function FeaturedBookCarousel() {
   if (!available.length) return null;
   const position = index % available.length;
   const book = available[position];
+  const amount = typeof book.suggested_donation_eur_minor === 'number' && book.suggested_donation_eur_minor > 0 ? new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(book.suggested_donation_eur_minor / 100) : null;
   const move = (offset: number) => {
     setIndex(value => (value + offset + available.length) % available.length);
   };
@@ -97,10 +99,10 @@ export default function FeaturedBookCarousel() {
             <p className={styles.meta}>{[book.publisher, book.publication_year, `ISBN ${book.isbn13}`].filter(Boolean).join(" · ")}</p>
           </div>
           <div className={styles.links}>
-            <Link href={`/donar?isbn=${book.isbn13}`} className={styles.donate}>Contribuir a este libro</Link>
+            <Link href={`/donar?isbn=${book.isbn13}`} className={styles.donate}>Donar este libro{amount ? ` · ${amount}` : ''}</Link>
             <Link href={`/catalogo#isbn-${book.isbn13}`} className={styles.details}>Ver ficha</Link>
           </div>
-          <p className={styles.note}>Aportación voluntaria mediante Stripe con preferencia por esta edición. Precio y disponibilidad pendientes de confirmar.</p>
+          <p className={styles.note}>{amount ? 'Importe sugerido, incluida la aportación logística. Puedes elegir otra cantidad al donar mediante Stripe.' : 'Elige tu aportación para esta edición mediante Stripe. Precio orientativo pendiente.'}</p>
           {available.length > 1 && (
             <div className={styles.controls}>
               <button type="button" onClick={() => move(-1)} aria-label="Libro anterior">←</button>
