@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { findPreferredBook } from "@/lib/payments/preferred-book";
 import Link from "next/link";
 import { isPaymentEnabled } from "@/lib/payments/environment";
@@ -10,7 +11,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function DonationPage({ searchParams }: { searchParams: Promise<{ isbn?: string | string[] }> }) {
+type DonationPageProps = { searchParams: Promise<{ isbn?: string | string[] }> };
+
+export default function DonationPage(props: DonationPageProps) {
+  return <Suspense fallback={<main className="bmb-section bmb-shell" role="status">Cargando donaciones…</main>}><DonationContent {...props} /></Suspense>;
+}
+
+async function DonationContent({ searchParams }: DonationPageProps) {
   if (!isPaymentEnabled()) {
     return (
       <main className="bmb-section bmb-shell">
