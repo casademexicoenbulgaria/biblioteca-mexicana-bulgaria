@@ -11,6 +11,7 @@ export const donationLimits = {
 
 export const donationSchema = z.object({
   requestId: z.string().uuid(),
+  preferredIsbn: z.string().regex(/^[0-9]{13}$/).optional(),
   amountMinor: z.number().int().positive(),
   currency: z.enum(supportedCurrencies),
   language: z.enum(supportedLanguages),

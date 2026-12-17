@@ -31,9 +31,10 @@ export async function registerDonation(
               d.payment_environment,
               d.recognition_mode, d.donor_name_snapshot,
               d.donor_email_snapshot, d.terms_version,
-              r.donor_type
+              r.donor_type, i.isbn_snapshot
        FROM library.donations d
        LEFT JOIN library.donors r ON r.id = d.donor_id
+       LEFT JOIN library.donation_items i ON i.donation_id = d.id
        WHERE d.id = $1`,
       [donation.requestId]
     );
@@ -56,6 +57,7 @@ export async function registerDonation(
         row.donor_email_snapshot !== email ||
         row.donor_type !== donorType ||
         row.terms_version !== termsVersion ||
+        row.isbn_snapshot !== (donation.preferredIsbn ?? null) ||
         row.payment_environment !== getPaymentEnvironment() ||
         row.status !== "pending_payment"
       ) {
@@ -151,6 +153,7 @@ export async function registerDonation(
          donation_id,
          item_type,
          title_snapshot,
+         isbn_snapshot,
          quantity,
          unit_amount_minor,
          currency
@@ -159,12 +162,13 @@ export async function registerDonation(
          $1,
          'free_contribution',
          'Biblioteca Mexicana en Bulgaria',
-         1, $2, $3
+         $4, 1, $2, $3
        )`,
       [
         donation.requestId,
         donation.amountMinor,
         donation.currency,
+        donation.preferredIsbn ?? null,
       ]
     );
 

@@ -97,10 +97,10 @@ export default function FeaturedBookCarousel() {
             <p className={styles.meta}>{[book.publisher, book.publication_year, `ISBN ${book.isbn13}`].filter(Boolean).join(" · ")}</p>
           </div>
           <div className={styles.links}>
-            <Link href={`/contacto?isbn=${book.isbn13}`} className={styles.donate}>Donar este libro</Link>
+            <Link href={`/donar?isbn=${book.isbn13}`} className={styles.donate}>Contribuir a este libro</Link>
             <Link href={`/catalogo#isbn-${book.isbn13}`} className={styles.details}>Ver ficha</Link>
           </div>
-          <p className={styles.note}>Solicita contribuir a la incorporación de esta edición. Sin cobro automático; disponibilidad y precio por confirmar.</p>
+          <p className={styles.note}>Aportación voluntaria mediante Stripe con preferencia por esta edición. Precio y disponibilidad pendientes de confirmar.</p>
           {available.length > 1 && (
             <div className={styles.controls}>
               <button type="button" onClick={() => move(-1)} aria-label="Libro anterior">←</button>

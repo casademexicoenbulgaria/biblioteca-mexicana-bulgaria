@@ -101,6 +101,7 @@ function BookDetail({ book }: { book: Edition }) {
             ))}
           </dl>
           <p className={styles.status}>Candidato a incorporación</p>
+          <Link className="bmb-donate" href={`/donar?isbn=${book.isbn13}`}>Contribuir a este libro</Link>
           <p className={styles.detailNote}>
             Esta ficha no acredita existencias físicas, acceso al texto completo
             ni disponibilidad comercial. La portada editorial se muestra

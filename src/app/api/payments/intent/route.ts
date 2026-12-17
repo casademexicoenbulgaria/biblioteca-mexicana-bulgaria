@@ -1,3 +1,4 @@
+import { findPreferredBook } from "@/lib/payments/preferred-book";
 import { timingSafeEqual } from "node:crypto";
 import {
   verifyTurnstile,
@@ -160,6 +161,9 @@ export async function POST(request: Request) {
     }
 
     const data = result.data.donation;
+    if (data.preferredIsbn && !(await findPreferredBook(data.preferredIsbn))) {
+      return NextResponse.json({ error: "EDITION_NOT_AVAILABLE" }, { status: 400, headers });
+    }
     const stripe = getStripe();
 
     const registered = await registerDonation(result.data);
@@ -191,6 +195,7 @@ export async function POST(request: Request) {
         metadata: {
           project: "biblioteca-mexicana-bulgaria",
           donation_mode: "free_contribution",
+          ...(data.preferredIsbn ? { preferred_isbn: data.preferredIsbn } : {}),
           language: data.language,
           environment,
           request_id: data.requestId,
@@ -214,6 +219,7 @@ export async function POST(request: Request) {
       intent.metadata.donation_id !==
         registered.donationId ||
       intent.metadata.request_id !== data.requestId ||
+      (intent.metadata.preferred_isbn || undefined) !== data.preferredIsbn ||
       !intent.client_secret ||
       intent.amount !== data.amountMinor ||
       intent.currency !== data.currency.toLowerCase()

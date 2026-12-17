@@ -196,7 +196,7 @@ function PaymentForm({
   );
 }
 
-export default function DonationCheckout() {
+export default function DonationCheckout({ preferredBook = null }: { preferredBook?: { isbn13: string; title: string } | null }) {
   const [language, setLanguage] =
     useState<CheckoutLanguage>("es");
 
@@ -293,6 +293,7 @@ export default function DonationCheckout() {
       benefactor: validatedBenefactor.data,
       termsVersion: DONATION_TERMS_VERSION,
       termsAccepted,
+      preferredIsbn: preferredBook?.isbn13,
     });
 
     if (attempt.current.fingerprint !== fingerprint) {
@@ -313,6 +314,7 @@ export default function DonationCheckout() {
           body: JSON.stringify({
             donation: {
               requestId: attempt.current.id,
+              preferredIsbn: preferredBook?.isbn13,
               amountMinor: minor,
               currency,
               language,
@@ -420,6 +422,11 @@ export default function DonationCheckout() {
               </p>
             )}
 
+            {preferredBook && <div className="bmb-checkout-total" style={{ fontSize: "16px", marginBottom: "1rem" }}>
+              <strong>{preferredBook.title}</strong>
+              <p>ISBN {preferredBook.isbn13}</p>
+              <p>{{ es: "Aportación voluntaria con preferencia por esta edición. Tú eliges la cantidad. No es una compra ni garantiza su adquisición.", en: "Voluntary contribution with a preference for this edition. Choose your amount. This is not a purchase and does not guarantee acquisition.", bg: "Доброволно дарение с предпочитание за това издание. Вие избирате сумата. Това не е покупка и не гарантира придобиването му." }[language]}</p>
+            </div>}
             <h2>{t.amount}</h2>
 
             {!secret ? (
