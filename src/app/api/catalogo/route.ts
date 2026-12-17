@@ -1,3 +1,4 @@
+import { getBookExchangeRate, convertBookPrice } from "@/lib/payments/book-exchange-rate";
 import { createClient } from "@supabase/supabase-js";
 
 
@@ -38,8 +39,10 @@ export async function GET() {
       );
     }
 
+    const exchange = await getBookExchangeRate();
+    const editions = data.map(book => ({ ...book, suggested_donation_eur_minor: convertBookPrice(book.suggested_donation_mxn_minor, exchange) }));
     return Response.json(
-      { editions: data },
+      { editions, exchange },
       {
         headers: {
           "Cache-Control":

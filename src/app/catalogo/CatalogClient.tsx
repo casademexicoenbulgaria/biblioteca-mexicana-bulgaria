@@ -15,6 +15,7 @@ type Edition = {
   collection_status: string;
   cover_url?: string | null;
   suggested_donation_eur_minor?: number | null;
+  suggested_donation_mxn_minor?: number | null;
 };
 
 function BookCover({
@@ -102,7 +103,7 @@ function BookDetail({ book }: { book: Edition }) {
             ))}
           </dl>
           <p className={styles.status}>Candidato a incorporación</p>
-          <Link className="bmb-donate" href={`/donar?isbn=${book.isbn13}`}>Donar este libro{typeof book.suggested_donation_eur_minor === "number" && book.suggested_donation_eur_minor > 0 ? ` · ${new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(book.suggested_donation_eur_minor / 100)}` : ""}</Link>
+          <Link className="bmb-donate" href={`/donar?isbn=${book.isbn13}`}>Donar este libro{typeof book.suggested_donation_mxn_minor === "number" && book.suggested_donation_mxn_minor > 0 ? ` · ${new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", currencyDisplay: "code" }).format(book.suggested_donation_mxn_minor / 100)}` : ""}{typeof book.suggested_donation_eur_minor === "number" && book.suggested_donation_eur_minor > 0 ? ` · ${new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(book.suggested_donation_eur_minor / 100)}` : ""}</Link>
           <p>Importe sugerido, cuando disponible, incluye la aportación logística. Puedes elegir otra cantidad.</p>
           <p className={styles.detailNote}>
             Esta ficha no acredita existencias físicas, acceso al texto completo

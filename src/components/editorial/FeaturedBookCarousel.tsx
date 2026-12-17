@@ -12,6 +12,7 @@ type FeaturedBook = {
   publisher: string | null;
   publication_year: number | null;
   suggested_donation_eur_minor?: number | null;
+  suggested_donation_mxn_minor?: number | null;
 };
 
 export default function FeaturedBookCarousel() {
@@ -73,7 +74,9 @@ export default function FeaturedBookCarousel() {
   if (!available.length) return null;
   const position = index % available.length;
   const book = available[position];
-  const amount = typeof book.suggested_donation_eur_minor === 'number' && book.suggested_donation_eur_minor > 0 ? new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(book.suggested_donation_eur_minor / 100) : null;
+  const euro = typeof book.suggested_donation_eur_minor === "number" && book.suggested_donation_eur_minor > 0 ? new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(book.suggested_donation_eur_minor / 100) : null;
+  const peso = typeof book.suggested_donation_mxn_minor === "number" && book.suggested_donation_mxn_minor > 0 ? new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", currencyDisplay: "code" }).format(book.suggested_donation_mxn_minor / 100) : null;
+  const amount = [peso, euro].filter(Boolean).join(" / ");
   const move = (offset: number) => {
     setIndex(value => (value + offset + available.length) % available.length);
   };

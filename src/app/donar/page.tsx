@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Suspense } from "react";
 import { findPreferredBook } from "@/lib/payments/preferred-book";
 import Link from "next/link";
@@ -36,5 +37,6 @@ async function DonationContent({ searchParams }: DonationPageProps) {
       <Link href="/catalogo">Volver al catálogo</Link>
     </main>;
   }
-  return <DonationCheckout preferredBook={preferredBook} />;
+  const country = (await headers()).get("x-vercel-ip-country");
+  return <DonationCheckout preferredBook={preferredBook} defaultCurrency={country === "MX" ? "MXN" : "EUR"} />;
 }

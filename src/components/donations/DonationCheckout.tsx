@@ -196,16 +196,17 @@ function PaymentForm({
   );
 }
 
-export default function DonationCheckout({ preferredBook = null }: { preferredBook?: { isbn13: string; title: string; suggestedEurMinor: number | null; suggestedMxnMinor: number | null } | null }) {
+export default function DonationCheckout({ preferredBook = null, defaultCurrency = "EUR" }: { preferredBook?: { isbn13: string; title: string; suggestedEurMinor: number | null; suggestedMxnMinor: number | null; exchange?: { mxnPerEur: number; date: string; source: string } | null } | null; defaultCurrency?: Currency }) {
   const [language, setLanguage] =
     useState<CheckoutLanguage>("es");
 
   const [currency, setCurrency] =
-    useState<Currency>(preferredBook?.suggestedEurMinor != null ? "EUR" : "MXN");
+    useState<Currency>(defaultCurrency);
 
-  const [amount, setAmount] = useState(() => preferredBook?.suggestedEurMinor != null
-    ? (preferredBook.suggestedEurMinor / 100).toFixed(2)
-    : preferredBook?.suggestedMxnMinor != null ? (preferredBook.suggestedMxnMinor / 100).toFixed(2) : "500");
+  const [amount, setAmount] = useState(() => {
+    const minor = defaultCurrency === "EUR" ? preferredBook?.suggestedEurMinor : preferredBook?.suggestedMxnMinor;
+    return minor == null ? (preferredBook?.suggestedMxnMinor != null ? "" : defaultCurrency === "EUR" ? "25" : "500") : (minor / 100).toFixed(2);
+  });
   const suggestedMinor = currency === "EUR" ? preferredBook?.suggestedEurMinor : preferredBook?.suggestedMxnMinor;
   const suggested = suggestedMinor == null ? null : suggestedMinor / 100;
 
@@ -429,6 +430,8 @@ export default function DonationCheckout({ preferredBook = null }: { preferredBo
             {preferredBook && <div className="bmb-checkout-total" style={{ fontSize: "16px", marginBottom: "1rem" }}>
               <strong>{preferredBook.title}</strong>
               <p>ISBN {preferredBook.isbn13}</p>
+              {preferredBook.exchange && <p>1 EUR = {preferredBook.exchange.mxnPerEur.toLocaleString(language === "es" ? "es-MX" : language === "bg" ? "bg-BG" : "en-GB", { maximumFractionDigits: 4 })} MXN · {preferredBook.exchange.source} · {preferredBook.exchange.date}</p>}
+              {currency === "EUR" && preferredBook.suggestedMxnMinor != null && !preferredBook.exchange && <p>{{ es: "Tipo de cambio no disponible. Elige un importe en EUR o cambia a MXN para usar el precio base.", en: "Exchange rate unavailable. Choose a EUR amount or switch to MXN to use the base price.", bg: "Валутният курс не е наличен. Изберете сума в EUR или преминете към MXN." }[language]}</p>}
               <p>{{ es: "Aportación para incorporar esta edición a la Biblioteca. El precio y la disponibilidad son orientativos; puedes elegir otra cantidad.", en: "Contribution toward adding this edition to the Library. Price and availability are indicative; you may choose another amount.", bg: "Дарение за включване на това издание в библиотеката. Цената и наличността са ориентировъчни; можете да изберете друга сума." }[language]}</p>
             </div>}
             <h2>{t.amount}</h2>
@@ -451,7 +454,7 @@ export default function DonationCheckout({ preferredBook = null }: { preferredBo
                         onClick={() => {
                           setCurrency(c);
                           const bookAmount = c === "EUR" ? preferredBook?.suggestedEurMinor : preferredBook?.suggestedMxnMinor;
-                          setAmount(bookAmount == null ? (c === "EUR" ? "25" : "500") : (bookAmount / 100).toFixed(2));
+                          setAmount(bookAmount == null ? (preferredBook?.suggestedMxnMinor != null ? "" : c === "EUR" ? "25" : "500") : (bookAmount / 100).toFixed(2));
                           setError("");
                         }}
                       >
