@@ -48,13 +48,16 @@ export default function LibraryLanding() {
             </p>
           </div>
 
-          <figure className={styles.artwork}>
+          <FeaturedBookCarousel />
+        </div>
+
+        <figure className={styles.artwork}>
             <Image
               src="/editorial/velasco-valle-de-mexico-1891.jpg"
               alt="El Valle de México, paisaje de José María Velasco"
               width={846}
               height={287}
-              priority
+              loading="lazy"
             />
             <figcaption>
               <span>
@@ -68,8 +71,7 @@ export default function LibraryLanding() {
                 Fuente y derechos
               </a>
             </figcaption>
-          </figure>
-        </div>
+        </figure>
 
         <div className={styles.editionFoot}>
           <a href="#biblioteca">
@@ -79,7 +81,6 @@ export default function LibraryLanding() {
         </div>
       </section>
 
-      <FeaturedBookCarousel />
 
       <div className={styles.voices}>
         <LiteraryVoices />

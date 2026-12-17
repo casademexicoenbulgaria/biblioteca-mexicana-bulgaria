@@ -430,9 +430,17 @@ export default function DonationCheckout({ preferredBook = null, defaultCurrency
             {preferredBook && <div className="bmb-checkout-total" style={{ fontSize: "16px", marginBottom: "1rem" }}>
               <strong>{preferredBook.title}</strong>
               <p>ISBN {preferredBook.isbn13}</p>
+              {preferredBook.suggestedMxnMinor != null && <dl style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "6px 12px", margin: "14px 0", fontSize: "15px", textAlign: "left" }}>
+                <dt>{{ es: "Precio de referencia del libro", en: "Reference book price", bg: "Ориентировъчна цена на книгата" }[language]}</dt>
+                <dd style={{ margin: 0 }}>{money((preferredBook.suggestedMxnMinor - 3000) / 100, "MXN", language)}</dd>
+                <dt>{{ es: "Aportación logística", en: "Logistics contribution", bg: "Логистичен принос" }[language]}</dt>
+                <dd style={{ margin: 0 }}>{money(30, "MXN", language)}</dd>
+                <dt><strong>{{ es: "Total sugerido", en: "Suggested total", bg: "Препоръчителна обща сума" }[language]}</strong></dt>
+                <dd style={{ margin: 0 }}><strong>{money(preferredBook.suggestedMxnMinor / 100, "MXN", language)}</strong>{preferredBook.suggestedEurMinor != null && <div>{money(preferredBook.suggestedEurMinor / 100, "EUR", language)}</div>}</dd>
+              </dl>}
               {preferredBook.exchange && <p>1 EUR = {preferredBook.exchange.mxnPerEur.toLocaleString(language === "es" ? "es-MX" : language === "bg" ? "bg-BG" : "en-GB", { maximumFractionDigits: 4 })} MXN · {preferredBook.exchange.source} · {preferredBook.exchange.date}</p>}
               {currency === "EUR" && preferredBook.suggestedMxnMinor != null && !preferredBook.exchange && <p>{{ es: "Tipo de cambio no disponible. Elige un importe en EUR o cambia a MXN para usar el precio base.", en: "Exchange rate unavailable. Choose a EUR amount or switch to MXN to use the base price.", bg: "Валутният курс не е наличен. Изберете сума в EUR или преминете към MXN." }[language]}</p>}
-              <p>{{ es: "Aportación para incorporar esta edición a la Biblioteca. El precio y la disponibilidad son orientativos; puedes elegir otra cantidad.", en: "Contribution toward adding this edition to the Library. Price and availability are indicative; you may choose another amount.", bg: "Дарение за включване на това издание в библиотеката. Цената и наличността са ориентировъчни; можете да изберете друга сума." }[language]}</p>
+              <p>{{ es: "Dona este libro a la Biblioteca por el importe sugerido o elige otra cantidad. Precio editorial de referencia sujeto a disponibilidad.", en: "Donate this book to the Library at the suggested amount or choose another amount. Reference book price subject to availability.", bg: "Дарение за включване на това издание в библиотеката. Цената и наличността са ориентировъчни; можете да изберете друга сума." }[language]}</p>
             </div>}
             <h2>{t.amount}</h2>
 

@@ -16,6 +16,7 @@ type FeaturedBook = {
 };
 
 export default function FeaturedBookCarousel() {
+  const [loading, setLoading] = useState(true);
   const [books, setBooks] = useState<FeaturedBook[]>([]);
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState<string[]>([]);
@@ -49,6 +50,8 @@ export default function FeaturedBookCarousel() {
         if (!controller.signal.aborted) setBooks(approved);
       } catch {
         // The landing page remains available even if the catalogue is offline.
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
     void load();
@@ -71,12 +74,15 @@ export default function FeaturedBookCarousel() {
     return () => window.clearInterval(timer);
   }, [available.length, paused, reducedMotion, interacting]);
 
-  if (!available.length) return null;
+  if (!available.length) return (
+    <section className={styles.section} aria-label="Libros destacados de la Biblioteca">
+      <div className={styles.empty}>
+        {loading ? <p role="status">Cargando libros destacados…</p> : <Link className={styles.catalog} href="/catalogo">Explorar el catálogo de libros →</Link>}
+      </div>
+    </section>
+  );
   const position = index % available.length;
   const book = available[position];
-  const euro = typeof book.suggested_donation_eur_minor === "number" && book.suggested_donation_eur_minor > 0 ? new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(book.suggested_donation_eur_minor / 100) : null;
-  const peso = typeof book.suggested_donation_mxn_minor === "number" && book.suggested_donation_mxn_minor > 0 ? new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", currencyDisplay: "code" }).format(book.suggested_donation_mxn_minor / 100) : null;
-  const amount = [peso, euro].filter(Boolean).join(" / ");
   const move = (offset: number) => {
     setIndex(value => (value + offset + available.length) % available.length);
   };
@@ -95,17 +101,17 @@ export default function FeaturedBookCarousel() {
             onError={() => setFailed(values => values.includes(book.isbn13) ? values : [...values, book.isbn13])} />
         </Link>
         <div className={styles.info}>
-          <p className={styles.kicker}>Descubre nuestra selección</p>
+          <p className={styles.kicker}>Libro destacado</p>
           <div className={styles.bookInfo} aria-live={paused || interacting ? "polite" : "off"}>
             <h2>{book.title}</h2>
             <p className={styles.author}>{book.author || "Autor pendiente de confirmar"}</p>
             <p className={styles.meta}>{[book.publisher, book.publication_year, `ISBN ${book.isbn13}`].filter(Boolean).join(" · ")}</p>
           </div>
           <div className={styles.links}>
-            <Link href={`/donar?isbn=${book.isbn13}`} className={styles.donate}>Donar este libro{amount ? ` · ${amount}` : ''}</Link>
+            <Link href={`/donar?isbn=${book.isbn13}`} className={styles.donate}>Donar este libro</Link>
             <Link href={`/catalogo#isbn-${book.isbn13}`} className={styles.details}>Ver ficha</Link>
           </div>
-          <p className={styles.note}>{amount ? 'Importe sugerido, incluida la aportación logística. Puedes elegir otra cantidad al donar mediante Stripe.' : 'Elige tu aportación para esta edición mediante Stripe. Precio orientativo pendiente.'}</p>
+          <p className={styles.note}>Consulta el importe del libro y elige cuánto donar.</p>
           {available.length > 1 && (
             <div className={styles.controls}>
               <button type="button" onClick={() => move(-1)} aria-label="Libro anterior">←</button>
