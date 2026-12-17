@@ -28,9 +28,13 @@ Para una actualización incremental, tras completar la cosecha inicial y confirm
 - Los ejemplos de las pruebas son ficticios.
 
 ## Siguiente hito
-1. Ejecutar una página real y comprobar recuentos, formato y licencias; inspeccionar registros ambiguos.
-2. Diseñar staging privado y persistente con clave única (source, external_id), huella y fecha de recuperación. Comparar contra library.edition_source_records y library.editions antes de introducir datos.
+1. Prueba real de una página completada en GitHub Actions el 17 de diciembre de 2026: 100 identificadores únicos, 0 duplicados en el lote y 6 notificaciones de baja; 11 pruebas de unidad aprobadas. Revisar derechos y registros ambiguos antes de promoción.
+2. Reutilizar la infraestructura privada de importación existente; no crear una cola o almacenamiento paralelo. Diseñar deduplicación persistente por (source, external_id), huella y fecha de recuperación. Comparar contra library.edition_source_records y library.editions antes de introducir datos. Confirmar compatibilidad de proveedores y permisos mediante revisión de la base existente; no activar procesos pausados sin resolver su causa.
 3. Preparar una transacción de promoción aprobada, con normalización de ISBN, correspondencias autor/obra/edición, elegibilidad, derechos y revisión de conflictos.
 4. Solo después de validar el flujo, programar lotes acotados con checkpoint persistente y presupuesto. No activar ofertas comerciales a partir de metadatos OA.
 
 Protocolo de referencia: https://www.openarchives.org/OAI/openarchivesprotocol.html
+
+## Previsualización de XML previamente guardado
+
+Para analizar una página autorizada sin una nueva llamada al proveedor, ejecutar `python3 scripts/unam_oai_preview.py --xml-file /tmp/saved-page.xml`. El resultado indica `saved_xml_preview_only` y no inventa la fecha de recuperación original. El archivo XML debe proceder del almacén autorizado; no debe añadirse a Git. La fecha real de adquisición debe mantenerse en el registro original.

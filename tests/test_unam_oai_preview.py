@@ -1,5 +1,6 @@
 import unittest
-from scripts.unam_oai_preview import HarvestError, harvest, isbn13, parse_page
+import tempfile
+from scripts.unam_oai_preview import HarvestError, harvest, isbn13, parse_page, preview_saved_page
 
 
 def record(key="a", isbn="9789684322172", deleted=False):
@@ -77,6 +78,17 @@ class PreviewTests(unittest.TestCase):
     def test_reject_dtd(self):
         with self.assertRaises(HarvestError):
             parse_page(b'<!DOCTYPE x [<!ENTITY a "bad">]><x/>')
+
+    def test_saved_page_offline(self):
+        with tempfile.NamedTemporaryFile() as f:
+            f.write(page(record(), "next"))
+            f.flush()
+            result = preview_saved_page(f.name)
+        self.assertEqual(result["mode"], "saved_xml_preview_only")
+        self.assertIsNone(result["retrieved_at"])
+        self.assertEqual(result["unique_records"], 1)
+        self.assertEqual(result["next_resumption_token"], "next")
+        self.assertFalse(result["records"][0]["publication_allowed"])
 
     def test_limits(self):
         with self.assertRaises(HarvestError):

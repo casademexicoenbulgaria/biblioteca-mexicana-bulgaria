@@ -186,11 +186,23 @@ def harvest(pages=1, token=None, since=None, fetch=request_page, delay=time.slee
             "from": since, "records": list(by_id.values())}
 
 
+def preview_saved_page(path):
+    """Preview an authorized saved XML page without contacting the source."""
+    with open(path, "rb") as handle:
+        body = handle.read(MAX_BYTES + 1)
+    result = harvest(pages=1, fetch=lambda *_: body)
+    result["preview_created_at"] = result["retrieved_at"]
+    result["retrieved_at"] = None  # The original retrieval time belongs to the archive.
+    result["mode"] = "saved_xml_preview_only"
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pages", type=int, default=1, choices=range(1, 6))
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--resume-token")
+    group.add_argument("--xml-file", help="Preview one existing authorized local XML page without network access")
     group.add_argument("--from", dest="since", help="OAI-PMH datestamp (YYYY-MM-DD or UTC timestamp)")
     args = parser.parse_args()
     try:
@@ -201,7 +213,12 @@ def main():
                 dt.datetime.fromisoformat(args.since.replace("Z", "+00:00"))
             else:
                 raise HarvestError("Invalid OAI-PMH datestamp")
-        result = harvest(args.pages, args.resume_token, args.since)
+        if args.xml_file:
+            if args.pages != 1:
+                raise HarvestError("--xml-file accepts only one page")
+            result = preview_saved_page(args.xml_file)
+        else:
+            result = harvest(args.pages, args.resume_token, args.since)
         print(json.dumps(result, ensure_ascii=False))
     except (HarvestError, OSError, ValueError) as exc:
         print("Harvest failed; no preview output: " + str(exc), file=sys.stderr)
