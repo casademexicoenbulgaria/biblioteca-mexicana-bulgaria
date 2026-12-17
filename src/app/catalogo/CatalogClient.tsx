@@ -18,6 +18,16 @@ type Edition = {
   suggested_donation_mxn_minor?: number | null;
 };
 
+function isOpenLibraryCover(url: string, isbn: string) {
+  return url === `https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false` ||
+    url === `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false` ||
+    /^https:\/\/covers\.openlibrary\.org\/b\/(?:id\/[1-9][0-9]*|olid\/OL[0-9]+M)-[ML]\.jpg\?default=false$/.test(url);
+}
+
+function hasApprovedCover(url: string, isbn: string) {
+  return url.startsWith("https://images.isbndb.com/covers/") || isOpenLibraryCover(url, isbn);
+}
+
 function BookCover({
   book,
   index
@@ -31,9 +41,7 @@ function BookCover({
   const url = book.cover_url;
 
   const valid = typeof url === "string" &&
-    url.startsWith(
-      "https://images.isbndb.com/covers/"
-    ) &&
+    hasApprovedCover(url, book.isbn13) &&
     failedUrl !== url;
 
   return (
@@ -103,6 +111,7 @@ function BookDetail({ book }: { book: Edition }) {
             ))}
           </dl>
           <p className={styles.status}>Candidato a incorporación</p>
+          {typeof book.cover_url === "string" && isOpenLibraryCover(book.cover_url, book.isbn13) && <p>Portada: <a href={`https://openlibrary.org/isbn/${book.isbn13}`} target="_blank" rel="noopener noreferrer">Open Library</a></p>}
           <Link className="bmb-donate" href={`/donar?isbn=${book.isbn13}`}>Donar este libro{typeof book.suggested_donation_mxn_minor === "number" && book.suggested_donation_mxn_minor > 0 ? ` · ${new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", currencyDisplay: "code" }).format(book.suggested_donation_mxn_minor / 100)}` : ""}{typeof book.suggested_donation_eur_minor === "number" && book.suggested_donation_eur_minor > 0 ? ` · ${new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(book.suggested_donation_eur_minor / 100)}` : ""}</Link>
           <p>Importe sugerido, cuando disponible, incluye la aportación logística. Puedes elegir otra cantidad.</p>
           <p className={styles.detailNote}>
@@ -352,7 +361,7 @@ export default function CatalogClient() {
           </p>
           <p>
             Las portadas editoriales disponibles se muestran
-            mediante nuestro colaborador bibliográfico ISBNdb.
+            mediante ISBNdb o <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer">Open Library</a>, según la fuente verificada.
             Cuando no hay portada disponible se muestra una ficha tipográfica, no una portada original.
           </p>
           <Link href="/">Volver a la Biblioteca</Link>
