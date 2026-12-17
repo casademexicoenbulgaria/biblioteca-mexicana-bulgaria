@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import styles from "./catalog.module.css";
 
@@ -54,10 +54,61 @@ function BookCover({
           <span>LETRAS MEXICANAS</span>
           <strong>{book.title}</strong>
           <em>{book.author}</em>
-          <small>MÉXICO / BULGARIA</small>
+          <small>Portada no disponible</small>
         </>
       )}
     </div>
+  );
+}
+
+function isbnFromHash(hash: string): string | null {
+  const match = /^#isbn-([0-9]{13})$/.exec(hash);
+  return match ? match[1] : null;
+}
+
+function BookDetail({ book }: { book: Edition }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    heading.current?.focus();
+    window.scrollTo(0, 0);
+  }, [book.isbn13]);
+
+  const fields: [string, string | number | null][] = [
+    ["Autor", book.author],
+    ["ISBN-13", book.isbn13],
+    ["Editorial", book.publisher],
+    ["Año de publicación", book.publication_year],
+    ["Páginas", book.page_count]
+  ];
+
+  return (
+    <section className={styles.detailPage} aria-labelledby="book-title">
+      <a href="#catalogo" className={styles.backLink}>Volver al catálogo</a>
+      <div className={styles.detailGrid}>
+        <div className={styles.detailCover}>
+          <BookCover book={book} index={0} />
+        </div>
+        <div>
+          <p className={styles.kicker}>Ficha bibliográfica</p>
+          <h1 id="book-title" ref={heading} tabIndex={-1}>{book.title}</h1>
+          <dl className={styles.detailFields}>
+            {fields.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value ?? "No disponible"}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className={styles.status}>Candidato a incorporación</p>
+          <p className={styles.detailNote}>
+            Esta ficha no acredita existencias físicas, acceso al texto completo
+            ni disponibilidad comercial. La portada editorial se muestra
+            únicamente cuando está autorizada y disponible.
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -75,6 +126,18 @@ export default function CatalogClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [visible, setVisible] = useState(24);
+  const [selectedIsbn, setSelectedIsbn] = useState<string | null>(null);
+
+  useEffect(() => {
+    const syncHash = () => setSelectedIsbn(isbnFromHash(window.location.hash));
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
+
+  const selectedBook = selectedIsbn
+    ? editions.find((book) => book.isbn13 === selectedIsbn)
+    : undefined;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -142,7 +205,26 @@ export default function CatalogClient() {
           <span>México · Bulgaria</span>
         </nav>
 
-        <header className={styles.hero}>
+        {selectedIsbn ? (
+          loading ? (
+            <p role="status" className={styles.message}>Consultando ficha bibliográfica…</p>
+          ) : error ? (
+            <div role="alert" className={styles.message}>
+              <p>{error}</p>
+              <a href="#catalogo">Volver al catálogo</a>
+            </div>
+          ) : selectedBook ? (
+            <BookDetail book={selectedBook} />
+          ) : (
+            <div className={styles.message}>
+              <h1>Ficha no disponible</h1>
+              <p>Esta edición no forma parte del catálogo público.</p>
+              <a href="#catalogo">Volver al catálogo</a>
+            </div>
+          )
+        ) : (
+          <>
+        <header className={styles.hero} id="catalogo">
           <p className={styles.kicker}>
             Colección en construcción
           </p>
@@ -210,6 +292,7 @@ export default function CatalogClient() {
                 key={book.edition_id}
                 className={styles.book}
               >
+                <a className={styles.bookLink} href={`#isbn-${book.isbn13}`} aria-label={`Ver ficha de ${book.title}, ISBN ${book.isbn13}`}>
                 <BookCover book={book} index={index} />
 
                 <div className={styles.bookInfo}>
@@ -236,7 +319,9 @@ export default function CatalogClient() {
                   <p className={styles.status}>
                     Candidato a incorporación
                   </p>
+                  <span className={styles.viewDetail}>Ver ficha bibliográfica</span>
                 </div>
+                </a>
               </article>
             ))}
           </div>
@@ -251,6 +336,8 @@ export default function CatalogClient() {
             </div>
           )}
         </section>
+          </>
+        )}
 
         <footer className={styles.footer}>
           <p>
@@ -262,7 +349,7 @@ export default function CatalogClient() {
           <p>
             Las portadas editoriales disponibles se muestran
             mediante nuestro colaborador bibliográfico ISBNdb.
-            Las demás son composiciones tipográficas CMB.
+            Cuando no hay portada disponible se muestra una ficha tipográfica, no una portada original.
           </p>
           <Link href="/">Volver a la Biblioteca</Link>
         </footer>

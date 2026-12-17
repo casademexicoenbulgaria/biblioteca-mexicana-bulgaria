@@ -279,3 +279,21 @@
   display: block;
   filter: drop-shadow(4px 6px 6px #00000020);
 }
+
+/* Fichas públicas: navegación por ISBN, sin acceso a registros privados */
+.bookLink { display: flex; flex-direction: column; flex: 1; text-decoration: none; color: inherit; }
+.bookLink:hover h2 { text-decoration: underline; text-underline-offset: .15em; }
+.bookLink:focus-visible, .backLink:focus-visible { outline: 2px solid #00513b; outline-offset: 5px; }
+.viewDetail { display: inline-block; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; margin-top: 16px; }
+.detailPage { padding: clamp(24px, 5vw, 65px) 0; }
+.backLink { display: inline-block; margin-bottom: 32px; text-decoration: underline; text-underline-offset: .2em; }
+.detailGrid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: clamp(24px, 5vw, 65px); align-items: start; }
+.detailCover .cover { width: 100%; max-width: 360px; margin: 0 auto; padding: 10%; }
+.detailCover .cover:has(.originalCover) { padding: 0; }
+.detailGrid h1 { font-family: var(--bmb-serif, Georgia, serif); font-size: clamp(36px, 5vw, 66px); font-weight: 400; line-height: 1.06; overflow-wrap: anywhere; }
+.detailFields { margin: 28px 0; }
+.detailFields div { display: grid; grid-template-columns: minmax(100px, 1fr) 2fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid #a58c5680; }
+.detailFields dt { font-weight: 600; }
+.detailFields dd { margin: 0; overflow-wrap: anywhere; }
+.detailNote { margin-top: 18px; color: #555044; line-height: 1.6; }
+@media (max-width: 700px) { .detailGrid { grid-template-columns: minmax(0, 1fr); } .detailCover .cover { max-width: 250px; } }
