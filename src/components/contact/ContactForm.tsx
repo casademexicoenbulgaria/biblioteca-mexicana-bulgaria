@@ -68,6 +68,20 @@ export default function ContactForm() {
   const container = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const requestId = useRef("");
+  const topicField = useRef<HTMLSelectElement>(null);
+  const messageField = useRef<HTMLTextAreaElement>(null);
+
+  // A public ISBN is only a suggested donation enquiry; never a payment.
+  useEffect(() => {
+    const isbn = new URLSearchParams(window.location.search).get("isbn");
+    if (!isbn || !/^\\d{13}$/.test(isbn)) return;
+    if (topicField.current && !topicField.current.value) {
+      topicField.current.value = "donations";
+    }
+    if (messageField.current && !messageField.current.value) {
+      messageField.current.value = `Me interesa donar el libro con ISBN ${isbn} a la Biblioteca Mexicana en Bulgaria. Por favor, indíquenme cómo contribuir a su incorporación.`;
+    }
+  }, []);
 
   const t = contactMessages[language];
   const a = additional[language];
@@ -248,7 +262,7 @@ export default function ContactForm() {
 
           <label>
             {t.topic}
-            <select name="topic"
+            <select name="topic" ref={topicField}
                     defaultValue=""
                     required>
               <option value="" disabled>
@@ -264,7 +278,7 @@ export default function ContactForm() {
 
           <label>
             {t.message}
-            <textarea name="message"
+            <textarea name="message" ref={messageField}
                       rows={7}
                       minLength={10}
                       maxLength={4000}

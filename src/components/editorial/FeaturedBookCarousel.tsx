@@ -1,0 +1,115 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import styles from "./FeaturedBookCarousel.module.css";
+
+type FeaturedBook = {
+  isbn13: string;
+  title: string;
+  author: string | null;
+  cover_url: string;
+  publisher: string | null;
+  publication_year: number | null;
+};
+
+export default function FeaturedBookCarousel() {
+  const [books, setBooks] = useState<FeaturedBook[]>([]);
+  const [index, setIndex] = useState(0);
+  const [failed, setFailed] = useState<string[]>([]);
+  const [paused, setPaused] = useState(false);
+  const [interacting, setInteracting] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch("/api/catalogo", { signal: controller.signal });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!Array.isArray(data.editions)) return;
+        const seen = new Set<string>();
+        const approved = data.editions.filter((book: FeaturedBook) => {
+          if (!book || !/^[0-9]{13}$/.test(book.isbn13) ||
+            typeof book.title !== "string" ||
+            typeof book.cover_url !== "string" ||
+            !book.cover_url.startsWith("https://images.isbndb.com/covers/") ||
+            seen.has(book.isbn13)) return false;
+          seen.add(book.isbn13);
+          return true;
+        });
+        if (!controller.signal.aborted) setBooks(approved);
+      } catch {
+        // The landing page remains available even if the catalogue is offline.
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(preference.matches);
+    sync();
+    preference.addEventListener("change", sync);
+    return () => preference.removeEventListener("change", sync);
+  }, []);
+
+  const available = useMemo(() => books.filter(book => !failed.includes(book.isbn13)), [books, failed]);
+
+  useEffect(() => {
+    if (available.length < 2 || paused || reducedMotion || interacting || hovering) return;
+    const timer = window.setInterval(() => setIndex(value => (value + 1) % available.length), 7000);
+    return () => window.clearInterval(timer);
+  }, [available.length, paused, reducedMotion, interacting, hovering]);
+
+  if (!available.length) return null;
+  const position = index % available.length;
+  const book = available[position];
+  const move = (offset: number) => {
+    setIndex(value => (value + offset + available.length) % available.length);
+  };
+
+  return (
+    <section className={styles.section} aria-label="Libros destacados de la Biblioteca"
+      onMouseEnter={() => setHovering(true)}
+      onMouseLeave={() => setHovering(false)}
+      onFocusCapture={() => setInteracting(true)}
+      onBlurCapture={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false);
+      }}>
+      <div className={styles.inner}>
+        <Link href={`/catalogo#isbn-${book.isbn13}`} className={styles.coverLink}
+          aria-label={`Ver ficha de ${book.title}`}>
+          <img key={book.isbn13} src={book.cover_url} alt={`Portada de ${book.title}`}
+            referrerPolicy="no-referrer" decoding="async"
+            onError={() => setFailed(values => values.includes(book.isbn13) ? values : [...values, book.isbn13])} />
+        </Link>
+        <div className={styles.info}>
+          <p className={styles.kicker}>Descubre nuestra selección</p>
+          <div className={styles.bookInfo} aria-live={paused || interacting ? "polite" : "off"}>
+            <h2>{book.title}</h2>
+            <p className={styles.author}>{book.author || "Autor pendiente de confirmar"}</p>
+            <p className={styles.meta}>{[book.publisher, book.publication_year, `ISBN ${book.isbn13}`].filter(Boolean).join(" · ")}</p>
+          </div>
+          <div className={styles.links}>
+            <Link href={`/contacto?isbn=${book.isbn13}`} className={styles.donate}>Donar este libro</Link>
+            <Link href={`/catalogo#isbn-${book.isbn13}`} className={styles.details}>Ver ficha</Link>
+          </div>
+          <p className={styles.note}>Solicita contribuir a la incorporación de esta edición. Sin cobro automático; disponibilidad y precio por confirmar.</p>
+          {available.length > 1 && (
+            <div className={styles.controls}>
+              <button type="button" onClick={() => move(-1)} aria-label="Libro anterior">←</button>
+              <span aria-label="Posición">{position + 1} / {available.length}</span>
+              <button type="button" onClick={() => move(1)} aria-label="Libro siguiente">→</button>
+              {!reducedMotion && <button type="button" onClick={() => setPaused(value => !value)}>{paused ? "Reanudar" : "Pausar"}</button>}
+            </div>
+          )}
+          <Link href="/catalogo" className={styles.catalog}>Explorar todos los libros →</Link>
+        </div>
+      </div>
+    </section>
+  );
+}

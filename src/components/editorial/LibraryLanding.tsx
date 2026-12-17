@@ -4,6 +4,7 @@ import { institution } from "@/config/institution";
 import DonateLink from "@/components/donations/DonateLink";
 import LiteraryVoices from "@/components/editorial/LiteraryVoices";
 import Reveal from "@/components/motion/Reveal";
+import FeaturedBookCarousel from "./FeaturedBookCarousel";
 import styles from "./LibraryLanding.module.css";
 
 export default function LibraryLanding() {
@@ -77,6 +78,8 @@ export default function LibraryLanding() {
           <span>Literatura · Patrimonio · Identidad</span>
         </div>
       </section>
+
+      <FeaturedBookCarousel />
 
       <div className={styles.voices}>
         <LiteraryVoices />
