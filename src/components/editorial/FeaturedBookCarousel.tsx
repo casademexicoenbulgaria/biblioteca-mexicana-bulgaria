@@ -37,7 +37,7 @@ export default function FeaturedBookCarousel() {
           if (!book || !/^[0-9]{13}$/.test(book.isbn13) ||
             typeof book.title !== "string" ||
             typeof book.cover_url !== "string" ||
-            !book.cover_url.startsWith("https://images.isbndb.com/covers/") ||
+            !(book.cover_url.startsWith("https://images.isbndb.com/covers/") || book.cover_url.startsWith("https://aexqgdklehdueqnztsnu.supabase.co/storage/v1/object/public/library-covers-public/")) ||
             seen.has(book.isbn13)) return false;
           seen.add(book.isbn13);
           return true;

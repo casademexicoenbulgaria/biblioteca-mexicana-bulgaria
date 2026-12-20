@@ -31,9 +31,8 @@ function BookCover({
   const url = book.cover_url;
 
   const valid = typeof url === "string" &&
-    url.startsWith(
-      "https://images.isbndb.com/covers/"
-    ) &&
+    (url.startsWith("https://images.isbndb.com/covers/") ||
+      url.startsWith("https://aexqgdklehdueqnztsnu.supabase.co/storage/v1/object/public/library-covers-public/")) &&
     failedUrl !== url;
 
   return (
@@ -352,7 +351,7 @@ export default function CatalogClient() {
           </p>
           <p>
             Las portadas editoriales disponibles se muestran
-            mediante nuestro colaborador bibliográfico ISBNdb.
+            mediante ISBNdb y fuentes editoriales autorizadas.
             Cuando no hay portada disponible se muestra una ficha tipográfica, no una portada original.
           </p>
           <Link href="/">Volver a la Biblioteca</Link>
