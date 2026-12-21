@@ -1,3 +1,4 @@
+import InstitutionalPartners from "@/components/layout/InstitutionalPartners";
 import Link from "next/link";
 import { institution } from "@/config/institution";
 import DonateLink from
@@ -24,6 +25,7 @@ export default function SiteFooter() {
           </div>
         </div>
 
+        <InstitutionalPartners platform="biblioteca" dark />
         <div className="bmb-footer-bottom">
           © 2026 {institution.foundation}
         </div>
