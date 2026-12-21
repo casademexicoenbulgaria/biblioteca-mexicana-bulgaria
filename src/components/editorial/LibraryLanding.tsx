@@ -51,6 +51,16 @@ export default function LibraryLanding() {
           <FeaturedBookCarousel />
         </div>
 
+        <iframe
+          src="https://cmb-cuentanos-widget.eb-ef7.workers.dev/embed?ref=biblioteca"
+          title="Cuéntanos de México"
+          width="100%"
+          height="560"
+          style={{ display: "block", border: 0, maxWidth: "480px", margin: "24px auto" }}
+          allow="web-share"
+          loading="lazy"
+        />
+
         <figure className={styles.artwork}>
             <Image
               src="/editorial/velasco-valle-de-mexico-1891.jpg"
