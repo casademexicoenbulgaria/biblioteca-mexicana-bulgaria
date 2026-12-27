@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import styles from "./catalog.module.css";
+import { relatedForBook, isContextPreview } from "../../lib/cmb-cultural-context";
 
 type Edition = {
   edition_id: string;
@@ -69,6 +70,7 @@ function isbnFromHash(hash: string): string | null {
 
 function BookDetail({ book }: { book: Edition }) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const contextLinks = relatedForBook(book, isContextPreview);
 
   useEffect(() => {
     heading.current?.focus();
@@ -111,6 +113,10 @@ function BookDetail({ book }: { book: Edition }) {
           </p>
         </div>
       </div>
+      {contextLinks.length > 0 && <aside className={styles.contextSection} aria-labelledby="book-context-title">
+        <h2 id="book-context-title">Más allá del libro</h2>
+        <ul>{contextLinks.map(link => <li key={link.slug}><Link href={`/contexto/${link.slug}`}>{link.title}</Link><span> · {link.relation}</span></li>)}</ul>
+      </aside>}
     </section>
   );
 }
