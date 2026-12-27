@@ -12,6 +12,10 @@ const ROUTES: Record<string,string> = {
  palacio:"https://www.elpalaciodehierro.com/buscar?q=ISBN&searchbox=google",
  trillas:"https://etrillas.mx/busqueda/listaLibros.php?tipoBus=full&palabrasBusqueda=ISBN"
 };
+const INDEX_DOMAINS: Record<string,string> = {
+ "amazon-mx":"amazon.com.mx",educal:"educal.com.mx",liverpool:"liverpool.com.mx",mercadolibre:"mercadolibre.com.mx"
+};
+const braveKey=Deno.env.get("CMB_COVER_BRAVE_SEARCH_API_KEY")||Deno.env.get("BRAVE_SEARCH_API_KEY")||Deno.env.get("BRAVE_API_KEY")||"";
 const UA="CMB-CoverExtractor/1.0";
 const root=Deno.env.get("SUPABASE_URL")||"";
 const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
@@ -116,6 +120,43 @@ async function process(source:string,isbn:string,rights:boolean){
   out.state="staged_review_required";out.storage_path=path;out.sha256=hash;out.bytes=img.bytes.length;out.dimensions=dim;out.image_url=image;return out;
  }catch(e){out.state=e instanceof State?e.state:"network_error";return out;}
 }
+// Four indexed sources only; max four provider calls on a leased ISBN.
+// No automatic download, no retailer access control bypass, never reveal provider keys.
+async function indexedSources(isbn:string,paused:Set<string>){
+ const out:Record<string,unknown>[]=[];let stop="";
+ for(const [source,domain] of Object.entries(INDEX_DOMAINS)){
+   const row:Record<string,unknown>={source,route:"brave_index",state:"pending",candidates:[],attempted:false};
+   if(paused.has(source)){row.state="paused";out.push(row);continue;}
+   if(stop){row.state=stop;out.push(row);continue;}
+   if(!braveKey){row.state="credential_pending";out.push(row);continue;}
+   try{
+    const params=new URLSearchParams({q:'site:'+domain+' "'+isbn+'"',count:"5",country:"MX",search_lang:"es"});
+    row.attempted=true;
+    const r=await fetch("https://api.search.brave.com/res/v1/web/search?"+params,{headers:{"X-Subscription-Token":braveKey,Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(4500)});
+    row.http_status=r.status;
+    if(r.status===401||r.status===403){row.state=stop="blocked";out.push(row);continue;}
+    if(r.status===429){row.state=stop="rate_limited";out.push(row);continue;}
+    if(!r.ok){row.state="provider_http_"+r.status;out.push(row);continue;}
+    const rd=r.body?.getReader();let total=0;const chunks:Uint8Array[]=[];
+    if(!rd)throw new Error("empty");
+    try{while(true){const {done,value}=await rd.read();if(done)break;total+=value.length;if(total>500000)throw new Error("size");chunks.push(value)}}
+    finally{await rd.cancel().catch(()=>{});}
+    const bytes=new Uint8Array(total);let off=0;for(const c of chunks){bytes.set(c,off);off+=c.length;}
+    const data=JSON.parse(new TextDecoder().decode(bytes));const candidates=new Set<string>();
+    for(const item of (data.web?.results||[]).slice(0,5)){
+      try{const u=new URL(String(item.url||""));if(u.protocol!=="https:"||!(u.hostname===domain||u.hostname.endsWith("."+domain))||u.username||u.password||u.port)continue;
+      if(u.pathname==="/"||/\/(?:search|buscar|busqueda|resultados)(?:\/|$)/i.test(u.pathname))continue;
+      if(![u.pathname,item.title,item.description].some(v=>String(v||"").replace(/[-\s]/g,"").includes(isbn)))continue;
+      if(source==="amazon-mx"&&!/\/(?:dp|gp\/product)\/[A-Z0-9]{10}(?:\/|$)/i.test(u.pathname))continue;
+      u.search="";u.hash="";candidates.add(u.href);
+      }catch{}
+    }
+    row.candidates=[...candidates].slice(0,3);row.state=candidates.size?"indexed_candidates_unverified":"indexed_no_match";
+   }catch{row.state="provider_network_error";stop="provider_deferred";}
+   out.push(row);
+ }
+ return out;
+}
 Deno.serve(async req=>{
  if(req.method!=="POST")return new Response(null,{status:405});
  if(!key||!root)return Response.json({ok:false},{status:503});
@@ -124,9 +165,10 @@ Deno.serve(async req=>{
  const claim=await rpc("cmb_cover_extractor_claim_v1",{p_token:token});if(!claim?.isbn)return new Response(null,{status:401});
  const isbn=String(claim.isbn);if(!/^97[89]\d{10}$/.test(isbn))throw new Error("bad_isbn");
  const paused=new Set(claim.paused||[]);
- // One request per domain in the same wave, no paid calls. Four routes remain indexed/manual.
- const results=await Promise.all(Object.keys(ROUTES).map(s=>paused.has(s)?Promise.resolve({source:s,state:"paused"}):process(s,isbn,Boolean(claim.porrua_rights))));
- const record={isbn,sources:results,deferred:["amazon-mx","educal","liverpool","mercadolibre"],publication:false};
+ // One direct request per domain, concurrent with four bounded indexed lookups.
+ const [direct,indexed]=await Promise.all([Promise.all(Object.keys(ROUTES).map(s=>paused.has(s)?Promise.resolve({source:s,state:"paused"}):process(s,isbn,Boolean(claim.porrua_rights)))),indexedSources(isbn,paused)]);
+ const results=[...direct,...indexed];
+ const record={isbn,sources:results,indexed_attempts:indexed.filter(r=>r.attempted).length,publication:false};
  const done=await rpc("cmb_cover_extractor_finish_v1",{p_token:token,p_result:record});
  return Response.json({ok:done===true,source_count:results.length},{status:done===true?200:500});
  }catch{return Response.json({ok:false},{status:500});}
