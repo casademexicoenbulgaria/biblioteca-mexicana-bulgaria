@@ -12,7 +12,7 @@ globalThis.fetch=async (url,opts)=>{
  }
  if(u.includes("api.search.brave.com")){
   assert.equal(opts.headers["X-Subscription-Token"],"fixture-key");
-  if(u.includes("amazon.com.mx"))return Response.json({web:{results:[{url:"https://www.amazon.com.mx/dp/1234567890",title:"ISBN "+isbn},{url:"https://evil.example/x",title:isbn}]}});
+  if(JSON.parse(opts.body).q.includes("amazon.com.mx"))return Response.json({web:{results:[{url:"https://www.amazon.com.mx/dp/1234567890",title:"ISBN "+isbn},{url:"https://evil.example/x",title:isbn}]}});
   return new Response("",{status:429});
  }
  if(u.endsWith("/robots.txt"))return new Response("User-agent: *\nAllow: /");
