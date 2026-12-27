@@ -297,3 +297,12 @@
 .detailFields dd { margin: 0; overflow-wrap: anywhere; }
 .detailNote { margin-top: 18px; color: #555044; line-height: 1.6; }
 @media (max-width: 700px) { .detailGrid { grid-template-columns: minmax(0, 1fr); } .detailCover .cover { max-width: 250px; } }
+
+/* Corolario cultural con baja jerarquía visual; no altera el carrusel ni la ficha. */
+.contextSection{border-top:1px solid #a58c5680;margin:clamp(28px,5vw,54px) 0 24px;padding-top:20px;max-width:760px;color:#555044;font-size:.95rem;line-height:1.55}
+.contextSection h2{color:#00513b;font-family:var(--bmb-serif,Georgia,serif);font-size:1.4rem;font-weight:400;margin:0 0 .4em}
+.contextSection ul{list-style:none;padding:0;margin:0}
+.contextSection li{margin:.65em 0}
+.contextSection a{text-decoration:underline;text-underline-offset:.2em;color:#00513b}
+.contextSection span{font-size:.85em;color:#555044}
+.contextSection a:focus-visible{outline:2px solid #00513b;outline-offset:3px}
