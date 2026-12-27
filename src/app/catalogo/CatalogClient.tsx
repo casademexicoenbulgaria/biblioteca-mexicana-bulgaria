@@ -71,6 +71,21 @@ function isbnFromHash(hash: string): string | null {
 function BookDetail({ book }: { book: Edition }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const contextLinks = relatedForBook(book, isContextPreview);
+  const [synopsis, setSynopsis] = useState<{isbn:string; text:string} | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    const isbn = book.isbn13;
+    async function readSynopsis() {
+      try {
+        const response = await fetch(`/api/sinopsis?isbn=${encodeURIComponent(isbn)}`, {signal:controller.signal, cache:"no-store"});
+        if(!response.ok) return;
+        const data = await response.json();
+        if(!controller.signal.aborted && typeof data.description === "string" && data.description.trim()) setSynopsis({isbn,text:data.description});
+      } catch { /* A missing description must not block the book detail. */ }
+    }
+    void readSynopsis();
+    return () => controller.abort();
+  }, [book.isbn13]);
 
   useEffect(() => {
     heading.current?.focus();
@@ -103,6 +118,7 @@ function BookDetail({ book }: { book: Edition }) {
               </div>
             ))}
           </dl>
+          {synopsis?.isbn === book.isbn13 && <section className={styles.contextSection} aria-labelledby="book-synopsis-title"><h2 id="book-synopsis-title">Sinopsis</h2><p>{synopsis.text}</p></section>}
           <p className={styles.status}>Candidato a incorporación</p>
           <Link className="bmb-donate" href={`/donar?isbn=${book.isbn13}`}>Donar este libro{typeof book.suggested_donation_mxn_minor === "number" && book.suggested_donation_mxn_minor > 0 ? ` · ${new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", currencyDisplay: "code" }).format(book.suggested_donation_mxn_minor / 100)}` : ""}{typeof book.suggested_donation_eur_minor === "number" && book.suggested_donation_eur_minor > 0 ? ` · ${new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(book.suggested_donation_eur_minor / 100)}` : ""}</Link>
           <p>Importe sugerido, cuando disponible, incluye la aportación logística. Puedes elegir otra cantidad.</p>
