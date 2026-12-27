@@ -15,7 +15,7 @@ const ROUTES: Record<string,string> = {
 const INDEX_DOMAINS: Record<string,string> = {
  "amazon-mx":"amazon.com.mx",educal:"educal.com.mx",liverpool:"liverpool.com.mx",mercadolibre:"mercadolibre.com.mx"
 };
-const braveKey=Deno.env.get("CMB_COVER_BRAVE_SEARCH_API_KEY")||Deno.env.get("BRAVE_SEARCH_API_KEY")||Deno.env.get("BRAVE_API_KEY")||"";
+const braveKey=(Deno.env.get("CMB_COVER_BRAVE_SEARCH_API_KEY")||Deno.env.get("BRAVE_SEARCH_API_KEY")||Deno.env.get("BRAVE_API_KEY")||"").trim();
 const UA="CMB-CoverExtractor/1.0";
 const root=Deno.env.get("SUPABASE_URL")||"";
 const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
@@ -130,12 +130,17 @@ async function indexedSources(isbn:string,paused:Set<string>){
    if(stop){row.state=stop;out.push(row);continue;}
    if(!braveKey){row.state="credential_pending";out.push(row);continue;}
    try{
-    const params=new URLSearchParams({q:'site:'+domain+' "'+isbn+'"',count:"5",country:"MX",search_lang:"es"});
+    const query='site:'+domain+' "'+isbn+'"';
     row.attempted=true;
-    const r=await fetch("https://api.search.brave.com/res/v1/web/search?"+params,{headers:{"X-Subscription-Token":braveKey,Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(4500)});
+    const r=await fetch("https://api.search.brave.com/res/v1/web/search",{method:"POST",headers:{"X-Subscription-Token":braveKey,Accept:"application/json","Content-Type":"application/json"},body:JSON.stringify({q:query}),redirect:"error",signal:AbortSignal.timeout(4500)});
     row.http_status=r.status;
     if(r.status===401||r.status===403){row.state=stop="blocked";out.push(row);continue;}
     if(r.status===429){row.state=stop="rate_limited";out.push(row);continue;}
+    if(r.status===422||r.status===400){
+      // Record only known field names, never the API response or secret.
+      try{const x=await r.json();const code=String(x?.error?.code||"");if(/^[A-Z_]{1,48}$/.test(code))row.provider_error_code=code;const detail=String(x?.error?.detail||"");row.error_category=/token|api.key|subscription|authorization/i.test(detail)?"authentication_or_subscription":/quota|rate.limit/i.test(detail)?"quota":/query|parameter|validation/i.test(detail)?"request_validation":"other";const details=x?.error?.meta?.errors||x?.detail||[];if(Array.isArray(details))row.validation_fields=details.flatMap((v: any)=>Array.isArray(v.loc)?v.loc:[]).filter((v:unknown)=>["q","count","country","search_lang","ui_lang","query","headers","x-subscription-token"].includes(String(v))).slice(0,8);}catch{}
+      row.state=stop="blocked";out.push(row);continue;
+    }
     if(!r.ok){row.state="provider_http_"+r.status;out.push(row);continue;}
     const rd=r.body?.getReader();let total=0;const chunks:Uint8Array[]=[];
     if(!rd)throw new Error("empty");
