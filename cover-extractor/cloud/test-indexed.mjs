@@ -6,7 +6,7 @@ globalThis.fetch=async (url,opts)=>{
  const u=String(url);calls.push(u);
  if(u.includes("rest/v1/rpc/cmb_cover_extractor_claim_v1"))return Response.json({isbn,porrua_rights:false,paused:[]});
  if(u.includes("rest/v1/rpc/cmb_cover_extractor_finish_v1")){
-  const x=JSON.parse(opts.body).p_result;assert.equal(x.sources.length,15);assert.equal(x.publication,false);
+  const x=JSON.parse(opts.body).p_result;assert.equal(x.sources.length,22);assert.equal(x.unique_retailers,15);assert.equal(x.publication,false);
   assert.equal(x.indexed_attempts,2);assert.equal(x.sources.find(r=>r.source==="amazon-mx").state,"indexed_candidates_unverified");
   assert.equal(x.sources.find(r=>r.source==="liverpool").state,"rate_limited");return Response.json(true);
  }
