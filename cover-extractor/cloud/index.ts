@@ -108,18 +108,8 @@ async function process(source:string,isbn:string,rights:boolean){
   if(/<html|<!doctype/i.test(robots))throw new State("robots_denied");
   const h=new TextDecoder().decode((await getWeb(url,host,robots)).bytes);
   const candidates=links(h,url,isbn);out.candidates=candidates;out.state=candidates.length?"candidate_links":"no_exact_link";
-  if(source!=="porrua"||!rights||candidates.length!==1)return out;
-  const page=candidates[0];if(!new URL(page).pathname.endsWith("-"+isbn+".html"))return out;
-  const product=new TextDecoder().decode((await getWeb(page,host,robots)).bytes);
-  const image=exactImage(product,isbn,page);if(!image){out.state="image_evidence_pending";return out;}
-  const img=await getWeb(image,host,robots,1_000_000);
-  const dim=jpegSize(img.bytes);
-  if(!img.mime.startsWith("image/jpeg")||!dim||dim[0]<240||dim[1]<320||dim[0]/dim[1]<.42||dim[0]/dim[1]>.9||dim[0]*dim[1]>20_000_000){out.state="image_review_required";return out;}
-  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",img.bytes))).map(x=>x.toString(16).padStart(2,"0")).join("");
-  const path="independent-pilot-v1/"+hash+".jpg";
-  const resp=await fetch(root+"/storage/v1/object/library-covers/"+path,{method:"POST",headers:{...hdr,"Content-Type":"image/jpeg","x-upsert":"false"},body:img.bytes,signal:AbortSignal.timeout(6000)});
-  if(!resp.ok){out.state="storage_"+resp.status;return out;}
-  out.state="staged_review_required";out.storage_path=path;out.sha256=hash;out.bytes=img.bytes.length;out.dimensions=dim;out.image_url=image;return out;
+  // Discovery only; the separate acquisition worker owns all image bytes.
+  return out;
  }catch(e){out.state=e instanceof State?e.state:"network_error";return out;}
 }
 // Eleven separately indexed sources; fixed finite pilot, at most eleven calls per leased ISBN.
