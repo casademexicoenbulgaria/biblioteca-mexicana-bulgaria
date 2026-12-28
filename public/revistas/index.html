@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huellas · Acervo de revistas | Biblioteca Mexicana</title>
+<meta name="description" content="Revista cultural de México y Bulgaria. Ediciones en español, inglés y búlgaro.">
+<meta property="og:title" content="Huellas · Biblioteca Mexicana en Bulgaria">
+<meta property="og:description" content="Colección cultural de México y Bulgaria en tres idiomas.">
+<meta property="og:image" content="https://bibliotecamexicana.org/revistas/editions/2026-12-28-bulgaria-mexico-cultural-es/cover.webp">
+<link rel="stylesheet" href="./magazine.css"><script defer src="./reader.js"></script>
+</head>
+<body>
+<header class="site"><a href="/" class="brand">Biblioteca Mexicana <small>en Bulgaria</small></a><nav aria-label="Idioma / Language / Език" id="languages"><button type="button" data-lang="ES" aria-pressed="true">ES</button><button type="button" data-lang="EN" aria-pressed="false">EN</button><button type="button" data-lang="BG" aria-pressed="false">БГ</button></nav></header>
+<main id="archive">
+  <section class="intro">
+    <p class="eyebrow" id="library-label">ACERVO EDITORIAL</p>
+    <h1>HUELLAS</h1>
+    <p id="subtitle">Revista cultural de México y Bulgaria</p>
+  </section>
+  <div class="edition-bar"><h2 id="editions-label">Ediciones</h2><span id="edition-date"></span></div>
+  <section id="editions" aria-label="Revistas" class="covers"><p id="loading" role="status">Cargando la colección…</p></section>
+  <p class="legal" id="legal">Ediciones digitales. Las fotografías con autorización pendiente no se reproducen. Las fuentes y los créditos se pueden consultar en cada revista.</p>
+</main>
+<main id="reader" hidden>
+  <div class="reader-head"><button id="back" class="quiet" type="button">← Acervo</button><div class="rdtitle"><h1 id="current-title"></h1><p id="current-edition"></p></div><a id="download" href="#" download class="quiet">PDF ↓</a></div>
+  <div id="reader-tools" class="reader-tools">
+    <button id="previous" type="button" aria-label="Anterior">‹</button>
+    <span id="pagination" role="status" aria-live="polite"></span>
+    <button id="next" type="button" aria-label="Siguiente">›</button>
+    <label id="page-label" for="jump">Página</label>
+    <select id="jump" aria-label="Página"></select>
+    <button id="spread" type="button" aria-pressed="false">Doble página</button>
+    <button id="zoom" type="button" aria-pressed="false">Ampliar</button>
+    <button id="share" type="button">Compartir</button>
+  </div>
+  <div id="stage" class="stage" tabindex="0" aria-label="Lector"><p role="status" id="reader-status">Cargando…</p><div id="sheets" class="sheets"></div></div>
+  <details id="accessible"><summary id="text-label">Texto y fuentes de la página</summary><div id="page-text"></div><ul id="page-links"></ul></details>
+</main>
+<footer><span>Fundación Casa de México en Bulgaria</span><a href="/">bibliotecamexicana.org</a></footer>
+</body></html>
