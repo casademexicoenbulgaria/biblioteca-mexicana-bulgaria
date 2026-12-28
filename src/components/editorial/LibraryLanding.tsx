@@ -139,6 +139,36 @@ export default function LibraryLanding() {
         </div>
       </section>
 
+      <section id="sophie" className={styles.project} aria-labelledby="sophie-heading">
+        <Reveal className={styles.projectGrid}>
+          <div>
+            <p className={styles.kicker}>Madrina de la Biblioteca</p>
+            <h2 id="sophie-heading" className={styles.heading}>
+              Sophie <em>Bejarano de Goldberg</em>
+            </h2>
+          </div>
+          <div className={styles.prose}>
+            <p>Escritora mexicana de raíces turcas y búlgaras, nacida en la Ciudad de México. Su trayectoria reúne la poesía, la investigación sobre el legado sefardí y la narrativa histórica, con especial atención a la memoria familiar, la identidad y los vínculos entre culturas.</p>
+            <p>Su novela <em>El jardín del mar</em>, presentada en Sofía en traducción búlgara, acerca al lector a la historia de la comunidad judía de Bulgaria durante la Segunda Guerra Mundial.</p>
+            <h3>Obras seleccionadas</h3>
+            <ul>
+              <li><em>Vida y pasiones</em></li>
+              <li><em>Sefarad de ayer, oy i manyana</em></li>
+              <li><em>Lunas de Estambul</em></li>
+              <li><em>El jardín del mar</em></li>
+              <li><em>La piel de las azucenas</em></li>
+            </ul>
+            <p>
+              <a href="https://www.elem.mx/autor/datos/109199" target="_blank" rel="noopener noreferrer">Enciclopedia de la Literatura en México</a>
+              {" · "}
+              <a href="https://www.planetadelibros.com.mx/autor/sophie-goldberg/000044088" target="_blank" rel="noopener noreferrer">Bibliografía editorial</a>
+              {" · "}
+              <a href="https://cultura.cervantes.es/sofia/es/el-jard%C3%ADn-del-mar/175325" target="_blank" rel="noopener noreferrer">Instituto Cervantes de Sofía</a>
+            </p>
+          </div>
+        </Reveal>
+      </section>
+
       <section className={styles.manifesto}>
         <Reveal className={styles.manifestoInner}>
           <p className={styles.kicker}>
