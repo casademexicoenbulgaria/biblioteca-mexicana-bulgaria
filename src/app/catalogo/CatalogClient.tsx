@@ -67,9 +67,12 @@ function isbnFromHash(hash: string): string | null {
   return match ? match[1] : null;
 }
 
+type RelatedWork = {key:string;kind:string;title:string;year:string;description:string;sources:{org:string;url:string}[]};
+const relatedKinds: Record<string,string> = {film:"Película",tv_series:"Serie de televisión",ballet:"Ballet",book:"Libro",theatre:"Teatro",artwork:"Obra de arte"};
 function BookDetail({ book }: { book: Edition }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [synopsis, setSynopsis] = useState<{isbn:string; text:string} | null>(null);
+  const [related, setRelated] = useState<{isbn:string; items:RelatedWork[]} | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     const isbn = book.isbn13;
@@ -78,7 +81,10 @@ function BookDetail({ book }: { book: Edition }) {
         const response = await fetch(`/api/sinopsis?isbn=${encodeURIComponent(isbn)}`, {signal:controller.signal, cache:"no-store"});
         if(!response.ok) return;
         const data = await response.json();
-        if(!controller.signal.aborted && typeof data.description === "string" && data.description.trim()) setSynopsis({isbn,text:data.description});
+        if(!controller.signal.aborted) {
+          if(typeof data.description === "string" && data.description.trim()) setSynopsis({isbn,text:data.description});
+          if(Array.isArray(data.related)) setRelated({isbn,items:data.related.filter((r:RelatedWork)=>typeof r.key==="string"&&typeof r.title==="string"&&typeof r.description==="string"&&Array.isArray(r.sources)).slice(0,12)});
+        }
       } catch { /* Missing contextual text never blocks the book detail. */ }
     }
     void readSynopsis();
@@ -125,6 +131,21 @@ function BookDetail({ book }: { book: Edition }) {
             ni disponibilidad comercial. La portada editorial se muestra
             únicamente cuando está autorizada y disponible.
           </p>
+          {related?.isbn === book.isbn13 && related.items.length > 0 && (
+            <section aria-labelledby="book-related-title" style={{margin:"1.6rem 0",borderTop:"1px solid #a58c5680",paddingTop:"1rem"}}>
+              <h2 id="book-related-title" style={{fontWeight:500,fontSize:"1.35rem",marginBottom:".8rem"}}>Obras relacionadas</h2>
+              <ul style={{listStyle:"none",padding:0,margin:0}}>
+                {related.items.map(work=>(
+                  <li key={work.key} style={{padding:".7rem 0",borderBottom:"1px solid #a58c5630"}}>
+                    <p className={styles.detailNote} style={{margin:0}}>{relatedKinds[work.kind] || "Obra"} · {work.year}</p>
+                    <h3 style={{fontWeight:600,fontSize:"1.05rem",margin:".2rem 0"}}>{work.title}</h3>
+                    <p className={styles.detailNote} style={{margin:".3rem 0"}}>{work.description}</p>
+                    <p style={{fontSize:".8rem",margin:".3rem 0"}}>{work.sources.filter(s=>typeof s.url==="string"&&s.url.startsWith("https://")).map((s,i)=><span key={s.url}>{i>0?" · ":""}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.org}</a></span>)}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       </div>
     </section>
