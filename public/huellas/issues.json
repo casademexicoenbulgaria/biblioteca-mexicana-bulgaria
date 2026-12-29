@@ -1,0 +1,97 @@
+{
+  "issues": [
+    {
+      "id": "bienvenido-2027",
+      "date": "2027-01-01",
+      "featured": true,
+      "cover": {
+        "ES": "https://huellas-revista-cultural.fineguild256.chatgpt.site/assets/es/01.webp",
+        "EN": "https://huellas-revista-cultural.fineguild256.chatgpt.site/assets/en/01.webp",
+        "BG": "https://huellas-revista-cultural.fineguild256.chatgpt.site/assets/bg/01.webp"
+      },
+      "title": {
+        "ES": "Bienvenido, 2027",
+        "EN": "Welcome, 2027",
+        "BG": "Добре дошла, 2027!"
+      },
+      "subtitle": {
+        "ES": "México, un año por descubrir",
+        "EN": "A year to discover Mexico",
+        "BG": "Мексико — година на открития"
+      },
+      "period": {
+        "ES": "Enero 2027",
+        "EN": "January 2027",
+        "BG": "Януари 2027"
+      },
+      "pages": 36,
+      "reader": "reader.html",
+      "status": "public_authorized",
+      "revision": "2.6"
+    },
+    {
+      "id": "bulgaria-mexico-completa",
+      "date": "2026-12-28",
+      "featured": false,
+      "cover": {
+        "ES": "https://bibliotecamexicana.org/revistas/editions/2026-12-28-bulgaria-mexico-completa-es/cover.webp",
+        "EN": "https://bibliotecamexicana.org/revistas/editions/2026-12-28-bulgaria-mexico-completa-en/cover.webp",
+        "BG": "https://bibliotecamexicana.org/revistas/editions/2026-12-28-bulgaria-mexico-completa-bg/cover.webp"
+      },
+      "title": {
+        "ES": "Bulgaria en México",
+        "EN": "Bulgaria in Mexico",
+        "BG": "България в Мексико"
+      },
+      "subtitle": {
+        "ES": "Edición completa · Guanajuato",
+        "EN": "Complete edition · Guanajuato",
+        "BG": "Пълно издание · Гуанахуато"
+      },
+      "period": {
+        "ES": "Edición completa · Guanajuato",
+        "EN": "Complete edition · Guanajuato",
+        "BG": "Пълно издание · Гуанахуато"
+      },
+      "pages": 36,
+      "reader": {
+        "ES": "https://bibliotecamexicana.org/revistas/index.html?issue=2026-12-28-bulgaria-mexico-completa-es",
+        "EN": "https://bibliotecamexicana.org/revistas/index.html?issue=2026-12-28-bulgaria-mexico-completa-en",
+        "BG": "https://bibliotecamexicana.org/revistas/index.html?issue=2026-12-28-bulgaria-mexico-completa-bg"
+      },
+      "status": "public_archived"
+    },
+    {
+      "id": "bulgaria-mexico-cultural",
+      "date": "2026-12-28",
+      "featured": false,
+      "cover": {
+        "ES": "https://bibliotecamexicana.org/revistas/editions/2026-12-28-bulgaria-mexico-cultural-es/cover.webp",
+        "EN": "https://bibliotecamexicana.org/revistas/editions/2026-12-28-bulgaria-mexico-cultural-en/cover.webp",
+        "BG": "https://bibliotecamexicana.org/revistas/editions/2026-12-28-bulgaria-mexico-cultural-bg/cover.webp"
+      },
+      "title": {
+        "ES": "Bulgaria en México",
+        "EN": "Bulgaria in Mexico",
+        "BG": "България в Мексико"
+      },
+      "subtitle": {
+        "ES": "Edición cultural",
+        "EN": "Cultural edition",
+        "BG": "Културно издание"
+      },
+      "period": {
+        "ES": "Edición cultural",
+        "EN": "Cultural edition",
+        "BG": "Културно издание"
+      },
+      "pages": 24,
+      "reader": {
+        "ES": "https://bibliotecamexicana.org/revistas/index.html?issue=2026-12-28-bulgaria-mexico-cultural-es",
+        "EN": "https://bibliotecamexicana.org/revistas/index.html?issue=2026-12-28-bulgaria-mexico-cultural-en",
+        "BG": "https://bibliotecamexicana.org/revistas/index.html?issue=2026-12-28-bulgaria-mexico-cultural-bg"
+      },
+      "status": "public_archived"
+    }
+  ]
+}
