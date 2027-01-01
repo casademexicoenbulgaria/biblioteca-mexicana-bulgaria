@@ -1000,7 +1000,7 @@ a:focus-visible {
 
 :root {
   --bmb-mexican-green: #006847;
-  --bmb-editorial-green: #00513B;
+  --bmb-editorial-green: #006847;
   --bmb-red: #CE1126;
   --bmb-paper: #F7F3E9;
   --bmb-white: #FFFDF8;
@@ -1413,3 +1413,29 @@ button[aria-pressed="true"] {
     animation: none;
   }
 }
+
+/* CMB museum editorial system — preview V5 */
+:root {--bmb-mexican-green:#006847;--bmb-editorial-green:#006847;--bmb-green:#006847;--bmb-paper:#f7f6f1;--bmb-white:#fff;--bmb-editorial-gold:#a68c58;}
+body {background:var(--bmb-paper);font-family:var(--bmb-sans);color:#191c19;}
+.bmb-header {background:#fff;border-bottom:1px solid #d5dad5;}
+.bmb-header-inner {min-height:94px;gap:clamp(12px,2vw,32px);}
+.bmb-brand-logo {width:72px;}
+.bmb-brand-title {font-family:var(--bmb-serif);font-size:25px;line-height:1;letter-spacing:-.025em;color:#006847;}
+.bmb-brand-title small {font-size:19px;}
+.bmb-navigation {font-size:15px;gap:clamp(12px,1.8vw,28px);font-weight:600;}
+.bmb-navigation a {text-decoration:none;}
+.bmb-navigation a:hover {text-decoration:underline;text-underline-offset:6px;color:#006847;}
+.bmb-donate:not(.bmb-donate-secondary),.bmb-checkout-primary {background:#006847;color:white;border:1px solid #006847;border-radius:0;box-shadow:none;min-height:48px;font-weight:600;}
+.bmb-donate:not(.bmb-donate-secondary):hover,.bmb-checkout-primary:hover {background:#fff;color:#006847;}
+.bmb-donate-secondary {background:transparent;color:#006847;border:1px solid #006847;border-radius:0;}
+.bmb-donate-secondary:hover {background:#006847;color:white;}
+.bmb-voices {border-top:0;}
+.bmb-footer {background:#006847;}
+.bmb-footer a {text-underline-offset:4px;}
+.bmb-donation-page {background:#f7f6f1;}
+.bmb-donation-form {background:#fff;}
+.bmb-checkout-presets button {border-radius:0;background:#f7f6f1;}
+.bmb-checkout-presets button[aria-pressed="true"] {background:#006847;color:#fff;}
+:where(a,button,input,textarea,select):focus-visible {outline:2px solid #006847;outline-offset:4px;}
+@media(max-width:1050px){.bmb-header-inner{flex-wrap:wrap;padding-top:12px;padding-bottom:12px;}.bmb-navigation{display:flex;order:3;flex:0 0 100%;width:100%;overflow-x:auto;white-space:nowrap;justify-content:flex-start;padding:12px 0 2px;gap:24px;}.bmb-navigation a{flex-shrink:0;}}
+@media(max-width:760px){.bmb-header-inner{gap:12px;min-height:80px;}.bmb-brand-logo{width:53px;}.bmb-brand-title{font-size:19px;}.bmb-brand-title small{font-size:15px;}.bmb-header .bmb-donate:not(.bmb-donate-secondary){min-height:44px;}.bmb-navigation{font-size:14px;}}

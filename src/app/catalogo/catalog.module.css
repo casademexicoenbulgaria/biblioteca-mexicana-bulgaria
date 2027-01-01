@@ -1,6 +1,6 @@
 .page {
   background: #f5f0e6;
-  color: #00513b;
+  color: #006847;
   min-height: 100vh;
   font-family: var(--bmb-sans, sans-serif);
 }
@@ -77,12 +77,12 @@
   font-size: 18px;
   background: #fffdf7;
   border: 1px solid #a58c56;
-  color: #00513b;
+  color: #006847;
   border-radius: 0;
 }
 
 .searchArea input:focus-visible {
-  outline: 2px solid #00513b;
+  outline: 2px solid #006847;
   outline-offset: 3px;
 }
 
@@ -109,7 +109,7 @@
   aspect-ratio: 4 / 4.8;
   width: 68%;
   margin: 0 auto 24px;
-  background: #00513b;
+  background: #006847;
   color: #f5f0e6;
   border-left: 6px solid #0002;
   box-shadow: 5px 8px 15px #00000018;
@@ -193,7 +193,7 @@
 
 .more button,
 .message button {
-  background: #00513b;
+  background: #006847;
   color: #f5f0e6;
   border: 0;
   padding: 14px 25px;
@@ -217,7 +217,7 @@
 .footer a {
   display: inline-block;
   margin-top: 20px;
-  color: #00513b;
+  color: #006847;
   text-decoration: underline;
 }
 
@@ -283,7 +283,7 @@
 /* Fichas públicas: navegación por ISBN, sin acceso a registros privados */
 .bookLink { display: flex; flex-direction: column; flex: 1; text-decoration: none; color: inherit; }
 .bookLink:hover h2 { text-decoration: underline; text-underline-offset: .15em; }
-.bookLink:focus-visible, .backLink:focus-visible { outline: 2px solid #00513b; outline-offset: 5px; }
+.bookLink:focus-visible, .backLink:focus-visible { outline: 2px solid #006847; outline-offset: 5px; }
 .viewDetail { display: inline-block; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; margin-top: 16px; }
 .detailPage { padding: clamp(24px, 5vw, 65px) 0; }
 .backLink { display: inline-block; margin-bottom: 32px; text-decoration: underline; text-underline-offset: .2em; }
@@ -297,3 +297,47 @@
 .detailFields dd { margin: 0; overflow-wrap: anywhere; }
 .detailNote { margin-top: 18px; color: #555044; line-height: 1.6; }
 @media (max-width: 700px) { .detailGrid { grid-template-columns: minmax(0, 1fr); } .detailCover .cover { max-width: 250px; } }
+
+/* CMB exhibition catalogue */
+.page {background:#f7f6f1;color:#191c19;}
+.container {width:min(1450px,calc(100% - 2*clamp(20px,5.5vw,88px)));padding-bottom:85px;}
+.masthead {color:#006847;border-color:#b9c3b9;font-size:12px;}
+.hero {max-width:1050px;padding:clamp(48px,7vw,100px) 0 42px;}
+.kicker {color:#006847;font-size:12px;letter-spacing:.12em;margin-bottom:16px;}
+.hero h1 {font-family:var(--bmb-serif,Georgia,serif);font-size:clamp(52px,7.5vw,115px);color:#006847;line-height:.95;letter-spacing:-.04em;}
+.hero h1 em {color:#006847;}
+.intro {max-width:690px;line-height:1.65;color:#30372f;text-align:justify;hyphens:auto;text-align-last:left;}
+.searchArea {border-color:#bbc4bc;margin-bottom:42px;padding:24px 0;}
+.searchArea label {font-size:16px;}
+.searchArea input {background:white;border:1px solid #006847;min-height:58px;color:#191c19;padding:15px 20px;}
+.count {color:#4b554e;margin-top:16px;}
+.grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 26px;}
+.book {border-color:#c9ceca;padding-bottom:24px;}
+.bookInfo h2 {font-size:clamp(24px,2.1vw,34px);line-height:1.12;color:#006847;margin:10px 0;}
+.cover {width:100%;aspect-ratio:4/4.7;background:#e8e7df;color:#006847;box-shadow:none;border:0;margin:0 0 17px;padding:15%;gap:8px;}
+.cover[data-tone="1"],.cover[data-tone="2"],.cover[data-tone="3"] {background:#e8e7df;}
+.cover:has(.originalCover) {padding:10%;background:#e8e7df;}
+.originalCover {object-fit:contain;filter:drop-shadow(3px 4px 5px #00000028);}
+.author {font-size:16px;color:#252c26;font-weight:600;line-height:1.36;}
+.metadata,.isbn {font-size:14px;color:#525c54;}
+.status {color:#525c54;letter-spacing:.06em;}
+.viewDetail {margin-top:auto;padding-top:20px;align-self:flex-start;color:#006847;text-decoration:none;border-bottom:1px solid currentColor;line-height:1.5;}
+.bookLink:hover .viewDetail,.bookLink:hover h2 {text-decoration:underline;text-underline-offset:4px;}
+.more button,.message button {border:1px solid #006847;color:white;background:#006847;min-height:48px;line-height:1.2;font-weight:600;}
+.more button:hover,.message button:hover {color:#006847;background:white;}
+.footer {border-color:#b9c3b9;}
+.detailPage {padding:clamp(35px,5vw,80px) 0;}
+.backLink {color:#006847;font-weight:600;min-height:44px;padding:10px 0;}
+.detailGrid {grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(35px,6vw,105px);}
+.detailCover .cover {max-width:100%;width:100%;aspect-ratio:4/5;padding:13%;background:#e8e7df;}
+.detailCover .cover:has(.originalCover) {padding:13%;}
+.detailGrid h1 {font-size:clamp(45px,5.7vw,82px);font-weight:400;color:#006847;letter-spacing:-.035em;line-height:1.02;}
+.detailGrid h2 {font-family:var(--bmb-serif,Georgia,serif);font-size:clamp(28px,3vw,45px)!important;font-weight:400;color:#006847;line-height:1.1;}
+.detailGrid p:not(.author):not(.metadata):not(.isbn):not(.status):not(.kicker) {font-size:18px;line-height:1.65;text-align:justify;hyphens:auto;text-align-last:left;max-width:76ch;}
+.detailFields {border-top:1px solid #b9c3b9;}
+.detailFields div {border-color:#c9ceca;}
+.detailFields dt {color:#006847;}
+.detailNote {color:#525c54;}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:740px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 16px;}.detailGrid{grid-template-columns:1fr;}.detailCover .cover{max-width:360px;}.intro,.detailGrid p:not(.author):not(.metadata):not(.isbn):not(.status):not(.kicker){text-align:left;hyphens:manual;}.cover:has(.originalCover){padding:8%;}.bookInfo h2{font-size:26px;}.metadata,.isbn{font-size:13px;}.author{font-size:14px;}}
+@media(max-width:360px){.grid{grid-template-columns:1fr;}.cover{aspect-ratio:4/4;}.bookInfo h2{font-size:30px;}}

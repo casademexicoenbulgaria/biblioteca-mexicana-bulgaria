@@ -9,9 +9,9 @@
   padding: 12px 20px;
   background: #006847;
   color: #fff;
-  border: 1px solid #A58C56;
-  border-radius: 6px;
-  box-shadow: 0 4px 20px rgb(0 0 0 / 18%);
+  border: 1px solid #006847;
+  border-radius: 0;
+  box-shadow: none;
   text-decoration: none;
   font-family: "Source Sans 3 Variable", sans-serif;
   font-size: 17px;
@@ -33,7 +33,7 @@
 }
 
 .button:hover {
-  background: #00513B;
+  background: #004d35;
   color: #fff;
 }
 
