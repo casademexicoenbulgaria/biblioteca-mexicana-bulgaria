@@ -17,7 +17,7 @@
   background: transparent;
   border: 0;
   padding: 6px 0;
-  color: #00513b;
+  color: #006847;
   cursor: pointer;
   font-size: 15px;
 }
@@ -31,12 +31,12 @@
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #00513b;
+  color: #006847;
 }
 
 .section h1 {
   text-align: center;
-  color: #00513b;
+  color: #006847;
   font-weight: 500;
   font-size: clamp(36px, 6vw, 58px);
   line-height: 1.1;
@@ -71,7 +71,7 @@
   width: 100%;
   border: 1px solid #bcb7aa;
   border-radius: 0;
-  background: #fffdf8;
+  background: #FFFFFF;
   color: #242424;
   padding: 12px 14px;
   font: inherit;
@@ -100,21 +100,21 @@
 
 .privacy input {
   margin-top: 5px;
-  accent-color: #00513b;
+  accent-color: #006847;
 }
 
 .privacy a,
 .address a {
-  color: #00513b;
+  color: #006847;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 .submit {
-  background: #00513b;
+  background: #006847;
   color: white;
   padding: 15px 25px;
-  border: 1px solid #00513b;
+  border: 1px solid #006847;
   font-size: 16px;
   cursor: pointer;
 }
@@ -136,7 +136,7 @@
 .receipt strong {
   font-size: 15px;
   overflow-wrap: anywhere;
-  color: #00513b;
+  color: #006847;
 }
 
 .error {
@@ -149,3 +149,10 @@
   font-size: 17px;
   overflow-wrap: anywhere;
 }
+
+
+.eyebrow {letter-spacing:0;text-transform:none;}
+.form {border-color:#ddd;}
+.form input:not([type="checkbox"]),.form select,.form textarea {background:#fff;border-color:#ccc;}
+.submit {background:#006847;color:white;border:1px solid #006847;font-weight:500;min-height:52px;}
+.submit:hover:not(:disabled) {background:#004e35;}

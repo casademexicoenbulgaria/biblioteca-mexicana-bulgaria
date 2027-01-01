@@ -5,7 +5,7 @@
     "EB Garamond Variable", Georgia, serif;
   --bmb-sans:
     "Source Sans 3 Variable", Arial, sans-serif;
-  --bmb-paper: #faf9f5;
+  --bmb-paper: #FFFFFF;
   --bmb-ink: #1d1d1b;
   --bmb-navy: #14283f;
   --bmb-red: #CE1126;
@@ -382,7 +382,7 @@ a:focus-visible {
 }
 
 .bmb-contribute {
-  background: #eae6dc;
+  background: #FFFFFF;
   padding-block: 85px;
 }
 
@@ -1002,8 +1002,8 @@ a:focus-visible {
   --bmb-mexican-green: #006847;
   --bmb-editorial-green: #006847;
   --bmb-red: #CE1126;
-  --bmb-paper: #F7F3E9;
-  --bmb-white: #FFFDF8;
+  --bmb-paper: #FFFFFF;
+  --bmb-white: #FFFFFF;
   --bmb-editorial-gold: #A58C56;
 
   --bmb-serif:
@@ -1218,7 +1218,7 @@ body {
 }
 
 .bmb-contribute {
-  background: #e9e3d6;
+  background: #FFFFFF;
 }
 
 .bmb-catalogue-number {
@@ -1230,7 +1230,7 @@ body {
 }
 
 .bmb-donation-page {
-  background: #eee8dc;
+  background: #FFFFFF;
 }
 
 .bmb-donation-grid {
@@ -1267,7 +1267,7 @@ body {
 }
 
 .bmb-donation-form {
-  background: #fffdf8;
+  background: #FFFFFF;
 }
 
 .bmb-donation-form h2 {
@@ -1301,7 +1301,7 @@ button[aria-pressed="true"] {
   font-size: 36px;
   line-height: 1;
   min-height: 92px;
-  background: #f7f3e9;
+  background: #FFFFFF;
   color: var(--bmb-editorial-green);
   border: 1px solid #d4cab6;
   cursor: pointer;
@@ -1415,7 +1415,7 @@ button[aria-pressed="true"] {
 }
 
 /* CMB museum editorial system — preview V5 */
-:root {--bmb-mexican-green:#006847;--bmb-editorial-green:#006847;--bmb-green:#006847;--bmb-paper:#f7f6f1;--bmb-white:#fff;--bmb-editorial-gold:#a68c58;}
+:root {--bmb-mexican-green:#006847;--bmb-editorial-green:#006847;--bmb-green:#006847;--bmb-paper:#FFFFFF;--bmb-white:#fff;--bmb-editorial-gold:#a68c58;}
 body {background:var(--bmb-paper);font-family:var(--bmb-sans);color:#191c19;}
 .bmb-header {background:#fff;border-bottom:1px solid #d5dad5;}
 .bmb-header-inner {min-height:94px;gap:clamp(12px,2vw,32px);}
@@ -1432,10 +1432,38 @@ body {background:var(--bmb-paper);font-family:var(--bmb-sans);color:#191c19;}
 .bmb-voices {border-top:0;}
 .bmb-footer {background:#006847;}
 .bmb-footer a {text-underline-offset:4px;}
-.bmb-donation-page {background:#f7f6f1;}
+.bmb-donation-page {background:#FFFFFF;}
 .bmb-donation-form {background:#fff;}
-.bmb-checkout-presets button {border-radius:0;background:#f7f6f1;}
+.bmb-checkout-presets button {border-radius:0;background:#FFFFFF;}
 .bmb-checkout-presets button[aria-pressed="true"] {background:#006847;color:#fff;}
 :where(a,button,input,textarea,select):focus-visible {outline:2px solid #006847;outline-offset:4px;}
 @media(max-width:1050px){.bmb-header-inner{flex-wrap:wrap;padding-top:12px;padding-bottom:12px;}.bmb-navigation{display:flex;order:3;flex:0 0 100%;width:100%;overflow-x:auto;white-space:nowrap;justify-content:flex-start;padding:12px 0 2px;gap:24px;}.bmb-navigation a{flex-shrink:0;}}
 @media(max-width:760px){.bmb-header-inner{gap:12px;min-height:80px;}.bmb-brand-logo{width:53px;}.bmb-brand-title{font-size:19px;}.bmb-brand-title small{font-size:15px;}.bmb-header .bmb-donate:not(.bmb-donate-secondary){min-height:44px;}.bmb-navigation{font-size:14px;}}
+
+
+/* V6 — white gallery, editorial links rather than boxed labels */
+:root {--bmb-paper:#fff;--bmb-white:#fff;--bmb-mexican-green:#006847;--bmb-editorial-green:#006847;--bmb-ink:#191919;}
+body {background:#fff;color:#191919;}
+.bmb-header {background:#fff;border-bottom:1px solid #dedede;}
+.bmb-header-inner {min-height:96px;}
+.bmb-navigation {font-weight:500;letter-spacing:0;}
+.bmb-brand-title {font-weight:500;}
+.bmb-donate:not(.bmb-donate-secondary),.bmb-donate-secondary {
+  display:inline-flex;align-items:center;justify-content:space-between;gap:26px;
+  min-height:48px;padding:12px 0;background:transparent;color:#006847;
+  border:0;border-bottom:1px solid currentColor;border-radius:0;
+  box-shadow:none;font-size:17px;font-weight:500;line-height:1.35;
+  transition:color .18s ease,border-color .18s ease;
+}
+.bmb-donate:not(.bmb-donate-secondary):hover,.bmb-donate-secondary:hover {
+  background:transparent;color:#191919;border-color:#191919;
+}
+.bmb-header .bmb-donate:not(.bmb-donate-secondary) {padding:10px 0;min-height:44px;font-size:16px;gap:18px;}
+.bmb-footer .bmb-donate,.bmb-footer .bmb-donate-secondary {color:#fff;border-color:rgba(255,255,255,.75);}
+.bmb-footer .bmb-donate:hover {color:#fff;border-color:white;}
+.bmb-contribute,.bmb-donation-page,.bmb-donation-form {background:#fff;}
+.bmb-checkout-presets button {background:#fff;color:#191919;border:1px solid #ccc;font-weight:400;}
+.bmb-checkout-presets button[aria-pressed="true"],.bmb-checkout-primary {background:#006847;color:white;border:1px solid #006847;}
+.bmb-checkout-primary {min-height:58px;font-weight:500;font-size:17px;border-radius:0;padding:16px 24px;}
+.bmb-checkout-primary:hover {background:#004e35;color:white;border-color:#004e35;}
+@media(max-width:760px){.bmb-header .bmb-donate:not(.bmb-donate-secondary){font-size:14px;gap:9px;padding:9px 0;}}

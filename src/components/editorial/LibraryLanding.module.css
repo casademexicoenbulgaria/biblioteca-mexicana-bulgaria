@@ -1,5 +1,5 @@
 .edition {
-  --paper: #F7F6F1;
+  --paper: #FFFFFF;
   --green: #006847;
   --red: #CE1126;
   --gold: #A58C56;
@@ -351,7 +351,7 @@
 .catalogLink {
   display: inline-block;
   background: #006847;
-  color: #F7F6F1;
+  color: #FFFFFF;
   padding: 16px 28px;
   font-weight: 600;
   text-decoration: none;
@@ -368,7 +368,7 @@
 }
 
 /* CMB · dirección digital museística */
-.edition {--green:#006847;--paper:#f7f6f1;--ink:#191c19;color:var(--ink);}
+.edition {--green:#006847;--paper:#FFFFFF;--ink:#191c19;color:var(--ink);}
 .hero {width:100%;padding:0;}
 .masthead {background:var(--green);color:white;padding:16px clamp(22px,6vw,96px);border:0;font-size:12px;letter-spacing:.11em;}
 .identity {background:var(--green);color:white;padding:12px clamp(22px,6vw,96px) clamp(28px,4vw,60px);display:flex;flex-direction:column;align-items:flex-start;}
@@ -396,3 +396,25 @@
 .catalogLink:hover {background:#fff;color:var(--green);}
 @media(max-width:1000px){.spread{grid-template-columns:1fr;}.intro{max-width:780px;}.projectGrid{gap:38px;}}
 @media(max-width:800px){.masthead{font-size:10px;padding-block:12px;}.identity{padding-top:10px;}.identity span{font-size:clamp(35px,8vw,70px);}.intro{text-align:left;margin:0;}.intro .description{margin-inline:0;}.description,.prose{text-align:left;hyphens:manual;}.editionFoot{flex-wrap:wrap;}.numbers{margin-top:42px;}}
+
+
+.edition {--paper:#fff;--ink:#191919;background:#fff;color:var(--ink);}
+.masthead {font-size:12px;letter-spacing:.025em;text-transform:none;font-weight:400;}
+.identity small {font-style:italic;}
+.kicker {font-size:13px;font-weight:500;letter-spacing:.015em;text-transform:none;color:#006847;margin-bottom:18px;}
+.editionFoot {text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;border-color:#ddd;}
+.headline,.heading {color:#191919;line-height:1.04;}
+.headline em,.heading em {color:#006847;}
+.description,.prose {color:#242424;}
+.artwork figcaption {background:#191919;letter-spacing:0;}
+.spread {border-bottom:1px solid #e3e3e3;}
+.numbers,.numberMessage {border-color:#ddd;}
+.letterpress {background:#006847;}
+.manifesto {background:#006847;color:white;}
+.manifesto .kicker {color:white;}
+.manifesto h2 em {color:#fff;}
+.manifesto :global(.bmb-donate) {color:white;border-color:rgba(255,255,255,.8);}
+.manifesto :global(.bmb-donate:hover) {color:white;border-color:white;}
+.catalogLink {display:inline-flex;align-items:center;justify-content:space-between;gap:24px;padding:12px 0;background:transparent;color:#006847;border:0;border-bottom:1px solid #006847;min-height:48px;font-size:17px;font-weight:500;text-decoration:none;}
+.catalogLink:hover {background:transparent;color:#191919;border-color:#191919;}
+.future .catalogLink {margin-top:8px;}
