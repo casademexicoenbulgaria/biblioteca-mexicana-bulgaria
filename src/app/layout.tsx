@@ -4,6 +4,7 @@ import FloatingDonate from
   "@/components/donations/FloatingDonate";
 
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import "@fontsource-variable/eb-garamond";
 import "@fontsource-variable/eb-garamond/wght-italic.css";
@@ -67,7 +68,7 @@ export default function RootLayout({
         {children}
         <ShareLibrary />
         <SiteFooter />
-        <FloatingDonate />
+        <Suspense fallback={null}><FloatingDonate /></Suspense>
         <AnalyticsConsent />
       </body>
     </html>
