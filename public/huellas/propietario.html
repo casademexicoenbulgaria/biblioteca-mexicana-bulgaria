@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>HUELLAS · Modo propietario</title><style>
+html{font-family:Georgia,serif;background:#fff;color:#161616}body{margin:0}main{max-width:560px;margin:12vh auto 0;padding:24px}header{font-weight:bold;font-size:27px;color:#045c3b;letter-spacing:.1em;border-bottom:1px solid #ccc;padding-bottom:18px}h1{font-size:30px;font-weight:400;line-height:1.2}p{font:16px/1.6 system-ui,sans-serif}a,button{font:600 16px system-ui,sans-serif;color:#045c3b;border:0;border-bottom:1px solid currentColor;background:white;text-decoration:none;padding:8px 0;cursor:pointer}nav{display:flex;flex-wrap:wrap;gap:20px;margin-top:24px}button{color:#555}small{font:13px system-ui,sans-serif;color:#555}
+</style></head><body><main><header>HUELLAS</header><h1>Modo propietario</h1><p id="status" role="status">Comprobando identificación privada…</p><nav><a id="open" href="/huellas">Abrir revista</a><button type="button" id="revoke" hidden>Desactivar en este navegador</button></nav><p><small>La identificación permanece en este navegador. No utiliza dirección IP, ni modifica la campaña.</small></p></main>
+<script>(()=>{"use strict";
+const key="huellas-owner-ticket-v1",sessionKey="huellas-private-analytics-session-v1";
+const status=document.getElementById("status"),revoke=document.getElementById("revoke"),open=document.getElementById("open");
+let activation=location.hash.slice(1);if(location.hash)history.replaceState(null,"",location.pathname);
+let existing=null;try{existing=localStorage.getItem(key);}catch{}
+function show(active,message){status.textContent=message;revoke.hidden=!active;open.hidden=!active;}
+async function activate(){
+ if(!/^[a-f0-9]{64}$/.test(activation)){
+  if(existing){show(true,"Modo propietario activo en este navegador. Tus aperturas no se suman a las visitas externas.");}
+  else show(false,"Este navegador no está identificado. Abre tu enlace privado de activación.");
+  return;
+ }
+ try{
+  const req=await fetch("https://huellas-campaign-analytics.eb-ef7.workers.dev/owner/activate",{method:"POST",mode:"cors",credentials:"omit",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({activation})});
+  activation="";
+  if(!req.ok)throw Error("activation");
+  const data=await req.json();if(!data.ok||!/^([ot])\.[a-f0-9]{64}$/.test(data.ticket))throw Error("ticket");
+  localStorage.setItem(key,data.ticket);if(localStorage.getItem(key)!==data.ticket)throw Error("storage");
+  sessionStorage.removeItem(sessionKey);sessionStorage.removeItem(sessionKey+"-owner");
+  show(true,"Modo propietario activo en este navegador. Tus aperturas no se suman a las visitas externas.");
+ }catch{show(false,"No se pudo activar el modo propietario. Vuelve a abrir el enlace privado en un navegador que permita almacenamiento local.");}
+}
+ revoke.onclick=()=>{try{localStorage.removeItem(key);sessionStorage.removeItem(sessionKey+"-owner");sessionStorage.removeItem(sessionKey);show(false,"Modo propietario desactivado en este navegador.");open.hidden=false;}catch{show(false,"No se pudo desactivar. Revisa la configuración del navegador.");}};
+ open.hidden=true;activate();
+})();</script></body></html>

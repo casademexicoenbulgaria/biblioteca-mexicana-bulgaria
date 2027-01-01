@@ -2,6 +2,31 @@ const ORIGINS = new Set(["https://bibliotecamexicana.org","https://www.bibliotec
 const TEST_ID = "a580da2b-f183-4d85-8a7b-8b401f16d3ce";
 const TEST_IDS = new Set([TEST_ID,"3f8d63c8-65e5-4e1f-b039-1b7c9f155087","3f8d63c8-65e5-4e1f-b039-1b7c9f155088"]); const SOURCES = new Set(["link","qr","unknown"]);
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+const OWNER_MSG={activate:"huellas-owner-activate-v1",qaActivate:"huellas-owner-qa-activate-v1",owner:"huellas-owner-ticket-v1",qa:"huellas-owner-qa-ticket-v1"};
+const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,"0")).join("");
+const unhex=s=>typeof s==="string"&&/^[a-f0-9]{64}$/.test(s)?Uint8Array.from(s.match(/../g),n=>parseInt(n,16)):null;
+const encoder=new TextEncoder();
+async function ownerKey(env){
+  if(typeof env.OWNER_SIGNING_KEY!=="string"||env.OWNER_SIGNING_KEY.length<32)return null;
+  return crypto.subtle.importKey("raw",encoder.encode(env.OWNER_SIGNING_KEY),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);
+}
+async function ownerRole(env,ticket){
+  if(ticket===undefined)return "public";
+  if(typeof ticket!=="string"||!/^([ot])\.[a-f0-9]{64}$/.test(ticket))return null;
+  const key=await ownerKey(env);if(!key)return null;
+  const role=ticket[0]==="o"?"owner":"qa";
+  return await crypto.subtle.verify("HMAC",key,unhex(ticket.slice(2)),encoder.encode(OWNER_MSG[role]))?role:null;
+}
+async function activateOwner(env,activation){
+  const supplied=unhex(activation),key=await ownerKey(env);
+  if(!supplied||!key)return null;
+  let role;
+  if(await crypto.subtle.verify("HMAC",key,supplied,encoder.encode(OWNER_MSG.activate)))role="owner";
+  else if(await crypto.subtle.verify("HMAC",key,supplied,encoder.encode(OWNER_MSG.qaActivate)))role="qa";
+  else return null;
+  const token=hex(await crypto.subtle.sign("HMAC",key,encoder.encode(OWNER_MSG[role])));
+  return (role==="owner"?"o.":"t.")+token;
+}
 function response(origin, status, value) {
   const headers = {"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Vary":"Origin"};
   if (ORIGINS.has(origin)) headers["Access-Control-Allow-Origin"]=origin;
@@ -23,16 +48,30 @@ function safeGeo(value, max) {
 export default {
   async fetch(request,env) {
     const path=new URL(request.url).pathname,origin=request.headers.get("origin")||"";
-    if(path==="/health" && request.method==="GET")return response(origin,200,{ok:true,version:"2"});
-    if(!["/collect","/count"].includes(path) || request.method!=="POST")return response(origin,404);
+    if(path==="/health" && request.method==="GET")return response(origin,200,{ok:true,version:"3"});
+    if(!["/collect","/count","/owner/activate"].includes(path) || request.method!=="POST")return response(origin,404);
     if(!ORIGINS.has(origin))return response(origin,403);
     if(!(request.headers.get("content-type")||"").toLowerCase().startsWith("text/plain"))return response(origin,415);
+    if(path==="/owner/activate"){
+      if(env.RATE){
+        const rate=await env.RATE.limit({key:"owner-activate:"+(request.headers.get("CF-Connecting-IP")||"unknown")});
+        if(!rate.success)return response(origin,429);
+      }
+      const b=await smallBody(request);
+      try{
+        const ticket=await activateOwner(env,b?.activation);
+        if(!ticket)return response(origin,403);
+        return response(origin,200,{ok:true,ticket});
+      }catch{ return response(origin,503); }
+    }
     if(path==="/count"){
       // Aggregate only: no visitor identifier, IP, geography, timestamp or referrer stored.
       const b=await smallBody(request);
       if(!b||!SOURCES.has(b.source)||!["home","reader"].includes(b.page)||
          (b.test_id!==undefined&&!TEST_IDS.has(b.test_id)))return response(origin,400);
-      const test=TEST_IDS.has(b.test_id)?1:0;
+      const role=await ownerRole(env,b.owner_ticket);if(!role)return response(origin,403);
+      const test=TEST_IDS.has(b.test_id)||role==="qa"?1:0;
+      const table=role==="public"?"campaign_counts":"campaign_counts_owner";
       const ua=request.headers.get("user-agent")||"";
       if(!test && (request.cf?.botManagement?.verifiedBot || /bot\b|crawler|spider|preview|headless|curl\//i.test(ua)))return response(origin,204);
       if(env.RATE){
@@ -40,7 +79,7 @@ export default {
         if(!rate.success)return response(origin,429);
       }
       try {
-        await env.VISITS.prepare("INSERT INTO campaign_counts(day,source,page,is_test,views) VALUES(date('now'),?,?,?,1) ON CONFLICT(day,source,page,is_test) DO UPDATE SET views=views+1").bind(b.source,b.page,test).run();
+        await env.VISITS.prepare(`INSERT INTO ${table}(day,source,page,is_test,views) VALUES(date('now'),?,?,?,1) ON CONFLICT(day,source,page,is_test) DO UPDATE SET views=views+1`).bind(b.source,b.page,test).run();
         return response(origin,204);
       } catch(e) {
         if(String(e).includes("HUELLAS_DAILY_CAP"))return response(origin,429);
@@ -60,7 +99,9 @@ export default {
       if(!rate.success)return response(origin,429);
     }
     const now=Math.floor(Date.now()/1000);
-    const table=TEST_IDS.has(b.id)?"visits_test":"visits"; // exactly one isolated, designated synthetic session
+    const role=await ownerRole(env,b.owner_ticket);if(!role)return response(origin,403);
+    const test=TEST_IDS.has(b.id)||role==="qa";
+    const table=role==="public"?(test?"visits_test":"visits"):(test?"visits_owner_test":"visits_owner");
     const source=SOURCES.has(b.source)?b.source:"unknown";
     const country=safeGeo(request.cf?.country,2),city=safeGeo(request.cf?.city,100);
     // Absolute counters and monotonic MAX handle retries, cross-page transfer and out-of-order flushes.
