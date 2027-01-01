@@ -16,12 +16,36 @@ export default function LibraryLanding() {
           <span>México · Bulgaria — 2026</span>
         </div>
 
+        <div className={styles.identity}>
+          <span>Biblioteca Mexicana</span>
+          <small>en Bulgaria</small>
+        </div>
+
+        <figure className={styles.artwork}>
+            <Image
+              src="/editorial/velasco-valle-de-mexico-1891.jpg"
+              alt="El Valle de México, paisaje de José María Velasco"
+              width={846}
+              height={287}
+              priority
+              sizes="100vw"
+            />
+            <figcaption>
+              <span>
+                José María Velasco · El Valle de México, 1891
+              </span>
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Jos%C3%A9_Mar%C3%ADa_Velasco_-_Valley_of_Mexico.jpg"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Fuente y derechos
+              </a>
+            </figcaption>
+        </figure>
+
         <div className={styles.spread}>
           <div className={styles.intro}>
-            <p className={styles.kicker}>
-              Biblioteca Mexicana en Bulgaria
-            </p>
-
             <h1 className={styles.headline}>
               Hay muchas maneras
               de llevar a México
@@ -51,27 +75,7 @@ export default function LibraryLanding() {
           <FeaturedBookCarousel />
         </div>
 
-        <figure className={styles.artwork}>
-            <Image
-              src="/editorial/velasco-valle-de-mexico-1891.jpg"
-              alt="El Valle de México, paisaje de José María Velasco"
-              width={846}
-              height={287}
-              loading="lazy"
-            />
-            <figcaption>
-              <span>
-                José María Velasco · El Valle de México, 1891
-              </span>
-              <a
-                href="https://commons.wikimedia.org/wiki/File:Jos%C3%A9_Mar%C3%ADa_Velasco_-_Valley_of_Mexico.jpg"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Fuente y derechos
-              </a>
-            </figcaption>
-        </figure>
+
 
         <div className={styles.editionFoot}>
           <a href="#biblioteca">

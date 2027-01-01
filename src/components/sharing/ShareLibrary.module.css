@@ -1,8 +1,8 @@
 .section {
   padding: 48px 20px;
   text-align: center;
-  background: #f5f0e6;
-  color: #00513b;
+  background: #FFFFFF;
+  color: #006847;
 }
 
 .section h2 {
@@ -38,15 +38,15 @@
   width: 52px;
   height: 52px;
   background: transparent;
-  color: #00513b;
-  border: 1px solid #00513b;
+  color: #006847;
+  border: 1px solid #006847;
   text-decoration: none;
   cursor: pointer;
   transition: background .2s, color .2s, transform .2s;
 }
 
 .iconButton:hover {
-  background: #00513b;
+  background: #006847;
   color: #ffffff;
   transform: translateY(-1px);
 }
@@ -73,3 +73,9 @@
   font-size: 12px;
   opacity: .8;
 }
+
+
+.section {background:#fff;border-top:1px solid #ddd;color:#191919;}
+.overline {letter-spacing:0;text-transform:none;font-weight:400;color:#006847;}
+.iconButton {border:none;border-bottom:1px solid #ddd;color:#006847;}
+.iconButton:hover {background:#fff;color:#191919;border-color:#191919;transform:none;}

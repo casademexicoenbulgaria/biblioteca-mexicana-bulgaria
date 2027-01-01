@@ -9,9 +9,9 @@
   padding: 12px 20px;
   background: #006847;
   color: #fff;
-  border: 1px solid #A58C56;
-  border-radius: 6px;
-  box-shadow: 0 4px 20px rgb(0 0 0 / 18%);
+  border: 1px solid #006847;
+  border-radius: 0;
+  box-shadow: none;
   text-decoration: none;
   font-family: "Source Sans 3 Variable", sans-serif;
   font-size: 17px;
@@ -33,7 +33,7 @@
 }
 
 .button:hover {
-  background: #00513B;
+  background: #004d35;
   color: #fff;
 }
 
@@ -57,3 +57,11 @@
     transition: none;
   }
 }
+
+
+/* A discreet utility link, not a second primary CTA. */
+.button {gap:14px;background:#fff;color:#006847;border:0;border-bottom:2px solid #006847;padding:11px 15px;box-shadow:0 2px 9px #0000000c;font-size:16px;font-weight:500;}
+.label small {font-size:11px;letter-spacing:0;color:#555;}
+.button:hover {background:#fff;color:#191919;border-color:#191919;}
+.button:focus-visible {outline:2px solid #006847;}
+@media(max-width:640px){.button{font-size:14px;padding:9px 12px;gap:10px;}.label small{font-size:10px;}}
