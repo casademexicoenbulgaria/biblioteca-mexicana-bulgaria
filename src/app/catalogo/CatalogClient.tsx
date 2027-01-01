@@ -332,7 +332,7 @@ export default function CatalogClient() {
                 key={book.edition_id}
                 className={styles.book}
               >
-                <a className={styles.bookLink} href={`#isbn-${book.isbn13}`} aria-label={`Ver ficha de ${book.title}, ISBN ${book.isbn13}`}>
+                <a className={styles.bookLink} href={`/libro/${book.isbn13}`} onClick={(event) => { if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); window.location.hash = `isbn-${book.isbn13}`; } }} aria-label={`Ver ficha de ${book.title}, ISBN ${book.isbn13}`}>
                 <BookCover book={book} index={index} />
 
                 <div className={styles.bookInfo}>
