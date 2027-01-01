@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async redirects() {
     return [
+      { source: "/huellas", destination: "/huellas/index.html", permanent: false },
       {
         source: "/navidad",
         destination: "https://esta-navidad-regala-mexico.vercel.app/",
