@@ -194,7 +194,11 @@ export default function LibraryLanding() {
               Explorar el catálogo →
             </Link>
             <div><Link href="/revistas" className={styles.catalogLink}>Leer la revista Huellas →</Link></div>
-            <div><a href="/huellas/difusion/es/index.html" className={styles.catalogLink}>Descubrir las historias de HUELLAS →</a></div>
+            <div><a href="/huellas/difusion/es/index.html?utm_source=biblioteca" className={styles.catalogLink}>Descubrir las historias de HUELLAS →</a></div>
+            <div className={styles.prose} style={{marginTop:18}}>
+              <p>En HUELLAS: <a href="/huellas/difusion/es/amado-nervo.html?utm_source=biblioteca">Amado Nervo, una vida en palabras</a> · <a href="/huellas/difusion/es/jose-guadalupe-posada.html?utm_source=biblioteca">José Guadalupe Posada</a>.</p>
+              <p><a href="https://artgallerycmb.org/obras.html">Explorar también la Galería de Arte Mexicano</a></p>
+            </div>
           </div>
         </Reveal>
       </section>

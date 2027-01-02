@@ -1,6 +1,7 @@
 const ORIGINS = new Set(["https://bibliotecamexicana.org","https://www.bibliotecamexicana.org"]);
 const TEST_ID = "a580da2b-f183-4d85-8a7b-8b401f16d3ce";
 const TEST_IDS = new Set([TEST_ID,"3f8d63c8-65e5-4e1f-b039-1b7c9f155087","3f8d63c8-65e5-4e1f-b039-1b7c9f155088"]); const SOURCES = new Set(["link","qr","unknown"]);
+const CHANNELS=new Set(["biblioteca","galeria","rss","huellas_editorial","flipboard","feedspot","unknown"]);
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const OWNER_MSG={activate:"huellas-owner-activate-v1",qaActivate:"huellas-owner-qa-activate-v1",owner:"huellas-owner-ticket-v1",qa:"huellas-owner-qa-ticket-v1"};
 const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,"0")).join("");
@@ -103,22 +104,24 @@ export default {
     const test=TEST_IDS.has(b.id)||role==="qa";
     const table=role==="public"?(test?"visits_test":"visits"):(test?"visits_owner_test":"visits_owner");
     const source=SOURCES.has(b.source)?b.source:"unknown";
+    const channel=CHANNELS.has(b.channel)?b.channel:"unknown";
     const country=safeGeo(request.cf?.country,2),city=safeGeo(request.cf?.city,100);
     // Absolute counters and monotonic MAX handle retries, cross-page transfer and out-of-order flushes.
     // Avoid writes when there is no new duration, reader state or language.
-    const sql=`INSERT INTO ${table}(id,first_seen,last_seen,country,city,language,home_seconds,reader_seconds,reader_opened,source)
-      VALUES(?,?,?,?,?,?,?,?,?,?)
+    const sql=`INSERT INTO ${table}(id,first_seen,last_seen,country,city,language,home_seconds,reader_seconds,reader_opened,source,acquisition_channel)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?)
       ON CONFLICT(id) DO UPDATE SET
         last_seen=MAX(last_seen,excluded.last_seen),
         language=CASE WHEN excluded.last_seen>=last_seen THEN excluded.language ELSE language END,
         home_seconds=MAX(home_seconds,MIN(excluded.home_seconds,MAX(0,excluded.last_seen-first_seen+5))),
         reader_seconds=MAX(reader_seconds,MIN(excluded.reader_seconds,MAX(0,excluded.last_seen-first_seen+5))),
         reader_opened=MAX(reader_opened,excluded.reader_opened),
-        source=CASE WHEN source='unknown' THEN excluded.source ELSE source END
-      WHERE (source='unknown' AND excluded.source<>'unknown') OR excluded.home_seconds>home_seconds OR excluded.reader_seconds>reader_seconds OR excluded.reader_opened>reader_opened OR (excluded.language<>language AND excluded.last_seen>=last_seen)`;
+        source=CASE WHEN source='unknown' THEN excluded.source ELSE source END,
+        acquisition_channel=CASE WHEN acquisition_channel='unknown' THEN excluded.acquisition_channel ELSE acquisition_channel END
+      WHERE (acquisition_channel='unknown' AND excluded.acquisition_channel<>'unknown') OR (source='unknown' AND excluded.source<>'unknown') OR excluded.home_seconds>home_seconds OR excluded.reader_seconds>reader_seconds OR excluded.reader_opened>reader_opened OR (excluded.language<>language AND excluded.last_seen>=last_seen)`;
     try {
       // New arrivals always start with counters zero; resume is handled by the existing row.
-      await env.VISITS.prepare(sql).bind(b.id,now,now,country,city,b.language,b.home_seconds,b.reader_seconds,b.reader_opened,source).run();
+      await env.VISITS.prepare(sql).bind(b.id,now,now,country,city,b.language,b.home_seconds,b.reader_seconds,b.reader_opened,source,channel).run();
       return response(origin,204);
     } catch (e) {
       // Preserve editorial access, don't expose database details or log identifiers.

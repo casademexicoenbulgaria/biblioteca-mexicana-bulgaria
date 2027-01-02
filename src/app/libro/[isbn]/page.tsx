@@ -5,6 +5,14 @@ import { Suspense } from "react";
 import { publicBooks, publicBookDescription, bookPath, authorizedCover, SITE } from "@/lib/public-book-seo";
 import { features } from "@/config/features";
 import styles from "../../catalogo/catalog.module.css";
+const editorialTopics = [
+  {pattern:/amado nervo|elevaci[oó]n|en paz/i,slug:"amado-nervo",title:"Amado Nervo: una vida en palabras"},
+  {pattern:/posada|calavera garbancera/i,slug:"jose-guadalupe-posada",title:"José Guadalupe Posada: el humor como documento"},
+  {pattern:/gonz[aá]lez camarena|bellas artes|muralismo/i,slug:"jorge-gonzalez-camarena",title:"Jorge González Camarena y La Patria"},
+  {pattern:/guanajuato/i,slug:"guanajuato-ciudad-de-la-plata",title:"Guanajuato: la ciudad de la plata"},
+  {pattern:/oaxaca|zapotec|monte alb[aá]n/i,slug:"monte-alban-oaxaca",title:"Oaxaca: Monte Albán y la historia zapoteca"},
+  {pattern:/ma[ií]z|gastronom[ií]a|cocina mexicana/i,slug:"maiz-cocina-mexicana",title:"El maíz: de la parcela a la mesa"},
+];
 type Props = {params:Promise<{isbn:string}>};
 async function findBook(isbn:string) {
   if (!/^[0-9]{13}$/.test(isbn)) return undefined;
@@ -25,6 +33,7 @@ async function Detail({params}:Props) {
   const cover=authorizedCover(book.cover_url);
   const description=await publicBookDescription(isbn);
   const structured={"@context":"https://schema.org","@type":"Book",name:book.title,isbn:book.isbn13,...(book.author?{author:{"@type":"Person",name:book.author}}:{}),...(book.publisher?{publisher:{"@type":"Organization",name:book.publisher}}:{}),...(book.publication_year?{datePublished:String(book.publication_year)}:{}),...(book.page_count?{numberOfPages:book.page_count}:{}),...(cover?{image:cover}:{}),...(description?{description}:{}),url:SITE+bookPath(isbn)};
+  const recommendation=editorialTopics.find(t=>t.pattern.test([book.title,book.author].filter(Boolean).join(" ")));
   const fields=[["Autor",book.author],["ISBN-13",book.isbn13],["Editorial",book.publisher],["Año de publicación",book.publication_year],["Páginas",book.page_count]];
   return <section className={styles.detailPage} aria-labelledby="book-title">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structured).replace(/</g,"\\u003c")}} />
@@ -40,6 +49,10 @@ async function Detail({params}:Props) {
         <Link className="bmb-donate" href={"/donar?isbn="+isbn}>Donar este libro</Link>
         <p className={styles.detailNote}>Esta ficha no acredita existencias físicas, acceso al texto completo ni disponibilidad comercial. La portada se muestra cuando está autorizada y disponible.</p>
         <Link href={"/catalogo#isbn-"+isbn}>Consultar ficha completa y obras relacionadas</Link>
+        <section style={{marginTop:24,borderTop:"1px solid currentColor",paddingTop:16}}>
+          <h2>Lecturas en HUELLAS</h2>
+          {recommendation?<a href={"/huellas/difusion/es/"+recommendation.slug+".html?utm_source=biblioteca"}>{recommendation.title}</a>:<a href="/huellas/difusion/es/index.html?utm_source=biblioteca">Descubrir la revista cultural de México y Bulgaria</a>}
+        </section>
       </div>
     </div>
   </section>;

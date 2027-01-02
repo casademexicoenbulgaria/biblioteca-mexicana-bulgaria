@@ -1,0 +1,4 @@
+ALTER TABLE visits ADD COLUMN acquisition_channel TEXT NOT NULL DEFAULT 'unknown' CHECK(acquisition_channel IN ('biblioteca','galeria','rss','huellas_editorial','flipboard','feedspot','unknown'));
+ALTER TABLE visits_test ADD COLUMN acquisition_channel TEXT NOT NULL DEFAULT 'unknown' CHECK(acquisition_channel IN ('biblioteca','galeria','rss','huellas_editorial','flipboard','feedspot','unknown'));
+ALTER TABLE visits_owner ADD COLUMN acquisition_channel TEXT NOT NULL DEFAULT 'unknown' CHECK(acquisition_channel IN ('biblioteca','galeria','rss','huellas_editorial','flipboard','feedspot','unknown'));
+ALTER TABLE visits_owner_test ADD COLUMN acquisition_channel TEXT NOT NULL DEFAULT 'unknown' CHECK(acquisition_channel IN ('biblioteca','galeria','rss','huellas_editorial','flipboard','feedspot','unknown'));
