@@ -1,3 +1,4 @@
+import { referencePrices } from "@/lib/reference-prices";
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./Sophie.module.css";
@@ -45,7 +46,7 @@ export default function MadrinaPage(){
             <Image unoptimized src={asset+book.image} alt={"Portada de "+book.title} width={book.width} height={book.height} />
           </Link>
           <h3><Link href={"/libro/"+book.isbn}>{book.title}</Link></h3>
-          <p>{book.blurb}</p>
+          <p>{book.blurb}</p>{referencePrices[book.isbn] && <p style={{fontSize:"0.95rem",lineHeight:1.5,margin:"0.75rem 0"}}>Precio de referencia: <strong>{referencePrices[book.isbn].label} MXN</strong> · <a href={referencePrices[book.isbn].url} target="_blank" rel="noopener noreferrer">Porrúa</a><small style={{display:"block",color:"#666"}}>Precio comunicado el 2 de enero de 2027; sujeto a cambios.</small></p>}
           <Link className={styles.textLink} href={"/libro/"+book.isbn}>Ficha del catálogo <span aria-hidden="true">↗</span></Link>
         </article>)}</div>
       </section>

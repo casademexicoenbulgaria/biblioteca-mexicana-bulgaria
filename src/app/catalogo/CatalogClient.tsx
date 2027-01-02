@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { referencePrices } from "@/lib/reference-prices";
+
 import styles from "./catalog.module.css";
 
 type Edition = {
@@ -123,7 +125,7 @@ function BookDetail({ book }: { book: Edition }) {
             ))}
           </dl>
           {synopsis?.isbn === book.isbn13 && <section aria-labelledby="book-synopsis-title" style={{margin:"1.4rem 0", borderTop:"1px solid #a58c5680",paddingTop:"1rem"}}><h2 id="book-synopsis-title" style={{fontWeight:500,fontSize:"1.35rem",marginBottom:".5rem"}}>Sobre el libro</h2><p className={styles.detailNote}>{synopsis.text}</p></section>}
-          <p className={styles.status}>Candidato a incorporación</p>
+          {referencePrices[book.isbn13] && <p style={{fontSize:"0.95rem",lineHeight:1.5,margin:"0.75rem 0"}}>Precio de referencia: <strong>{referencePrices[book.isbn13].label} MXN</strong> · <a href={referencePrices[book.isbn13].url} target="_blank" rel="noopener noreferrer">Porrúa</a><small style={{display:"block",color:"#666"}}>Precio comunicado el 2 de enero de 2027; sujeto a cambios.</small></p>}<p className={styles.status}>Candidato a incorporación</p>
           <Link className="bmb-donate" href={`/donar?isbn=${book.isbn13}`}>Donar este libro{typeof book.suggested_donation_mxn_minor === "number" && book.suggested_donation_mxn_minor > 0 ? ` · ${new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", currencyDisplay: "code" }).format(book.suggested_donation_mxn_minor / 100)}` : ""}{typeof book.suggested_donation_eur_minor === "number" && book.suggested_donation_eur_minor > 0 ? ` · ${new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(book.suggested_donation_eur_minor / 100)}` : ""}</Link>
           <p>Importe sugerido, cuando disponible, incluye la aportación logística. Puedes elegir otra cantidad.</p>
           <p className={styles.detailNote}>
@@ -359,7 +361,7 @@ export default function CatalogClient() {
                   <p className={styles.status}>
                     Candidato a incorporación
                   </p>
-                  <span className={styles.viewDetail}>Ver ficha bibliográfica</span>
+                  {referencePrices[book.isbn13] && <p className={styles.metadata}>Referencia: {referencePrices[book.isbn13].label} MXN</p>}<span className={styles.viewDetail}>Ver ficha bibliográfica</span>
                 </div>
                 </a>
               </article>

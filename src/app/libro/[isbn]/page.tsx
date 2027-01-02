@@ -1,3 +1,4 @@
+import { referencePrices } from "@/lib/reference-prices";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -45,7 +46,7 @@ async function Detail({params}:Props) {
       <div><p className={styles.kicker}>Ficha bibliográfica</p><h1 id="book-title">{book.title}</h1>
         <dl className={styles.detailFields}>{fields.map(([label,value])=><div key={String(label)}><dt>{label}</dt><dd>{value??"No disponible"}</dd></div>)}</dl>
         {description&&<section aria-labelledby="sobre-libro"><h2 id="sobre-libro">Sobre el libro</h2><p className={styles.detailNote}>{description}</p></section>}
-        <p className={styles.status}>Candidato a incorporación</p>
+        {referencePrices[isbn] && <p style={{fontSize:"0.95rem",lineHeight:1.5,margin:"0.75rem 0"}}>Precio de referencia: <strong>{referencePrices[isbn].label} MXN</strong> · <a href={referencePrices[isbn].url} target="_blank" rel="noopener noreferrer">Porrúa</a><small style={{display:"block",color:"#666"}}>Precio comunicado el 2 de enero de 2027; sujeto a cambios.</small></p>}<p className={styles.status}>Candidato a incorporación</p>
         <Link className="bmb-donate" href={"/donar?isbn="+isbn}>Donar este libro</Link>
         <p className={styles.detailNote}>Esta ficha no acredita existencias físicas, acceso al texto completo ni disponibilidad comercial. La portada se muestra cuando está autorizada y disponible.</p>
         <Link href={"/catalogo#isbn-"+isbn}>Consultar ficha completa y obras relacionadas</Link>
