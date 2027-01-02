@@ -194,6 +194,7 @@ export default function LibraryLanding() {
               Explorar el catálogo →
             </Link>
             <div><Link href="/revistas" className={styles.catalogLink}>Leer la revista Huellas →</Link></div>
+            <div><a href="/huellas/difusion/es/index.html" className={styles.catalogLink}>Descubrir las historias de HUELLAS →</a></div>
           </div>
         </Reveal>
       </section>
