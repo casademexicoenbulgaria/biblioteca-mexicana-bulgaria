@@ -13,8 +13,9 @@ export default function SiteHeader() {
         <nav className="bmb-navigation"
              aria-label="Navegación principal">
           <Link href="/#biblioteca">El proyecto</Link>
-          <Link href="/#letras">Nuestras letras</Link>
-          <Link href="/#catalogo">Catálogo</Link>
+          <Link href="/autores">Escritores</Link>
+          <Link href="/catalogo">Catálogo</Link>
+          <Link href="/madrina">Madrina</Link>
           <Link href="/revistas">Revistas</Link>
           <Link href="/contacto">Contacto</Link>
         </nav>

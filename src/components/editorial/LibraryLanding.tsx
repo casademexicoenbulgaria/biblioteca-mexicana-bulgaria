@@ -143,6 +143,17 @@ export default function LibraryLanding() {
         </div>
       </section>
 
+      <section className={styles.patron} aria-labelledby="madrina-heading">
+        <div>
+          <p className={styles.kicker}>Nuestra madrina</p>
+          <h2 id="madrina-heading">Sophie Bejarano <em>de Goldberg</em></h2>
+        </div>
+        <div className={styles.prose}>
+          <p>Escritora mexicana de raíces búlgaras, hija de un hombre nacido en Varna. Su trayectoria literaria y su memoria familiar encarnan la vocación de esta Biblioteca: acercar a México y Bulgaria a través de sus letras.</p>
+          <Link href="/madrina" className={styles.catalogLink}>Conocer su historia <span aria-hidden="true">→</span></Link>
+        </div>
+      </section>
+
       <section className={styles.manifesto}>
         <Reveal className={styles.manifestoInner}>
           <p className={styles.kicker}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { literaryVoices } from
   "@/data/editorial/literary-voices";
 
@@ -61,9 +62,10 @@ export default function LiteraryVoices() {
       <div className="bmb-shell">
         <div className="bmb-voices-heading">
           <span>
-            {literaryVoices.length} voces de México
+            Voces de México
           </span>
 
+          <div className="bmb-voices-actions"><Link href="/autores">Conocer a los escritores <span aria-hidden="true">→</span></Link>
           <button
             type="button"
             className="bmb-voices-control"
@@ -71,7 +73,7 @@ export default function LiteraryVoices() {
             onClick={() => setPaused(!paused)}
           >
             {paused ? "Reanudar" : "Pausar"}
-          </button>
+          </button></div>
         </div>
       </div>
 

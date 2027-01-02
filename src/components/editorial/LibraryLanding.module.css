@@ -418,3 +418,16 @@
 .catalogLink {display:inline-flex;align-items:center;justify-content:space-between;gap:24px;padding:12px 0;background:transparent;color:#006847;border:0;border-bottom:1px solid #006847;min-height:48px;font-size:17px;font-weight:500;text-decoration:none;}
 .catalogLink:hover {background:transparent;color:#191919;border-color:#191919;}
 .future .catalogLink {margin-top:8px;}
+
+/* Refined museum editorial identity, V7 */
+.masthead {background:#fff;color:#006847;border-bottom:1px solid #e1e1e1;padding:19px clamp(22px,6vw,96px);font-size:13px;font-weight:400;}
+.identity {background:#fff;color:#191919;display:flex;flex-direction:column;align-items:flex-start;padding:clamp(35px,5vw,76px) clamp(22px,6vw,96px) clamp(38px,5vw,70px);}
+.identity span {font-family:var(--bmb-serif);font-style:normal;text-transform:none;font-weight:400;font-size:clamp(53px,8.6vw,126px);line-height:.95;letter-spacing:-.043em;}
+.identity small {font-family:var(--bmb-serif);font-size:clamp(32px,4.1vw,65px);font-weight:400;font-style:italic;color:#006847;margin-top:8px;line-height:1.04;}
+.artwork figcaption {background:#fff;color:#454545;border-bottom:1px solid #dedede;}
+.artwork figcaption a {color:#006847;}
+.patron {display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,7vw,100px);width:min(1320px,calc(100% - 2*clamp(22px,6vw,96px)));margin:auto;padding:clamp(48px,7vw,100px) 0;border-top:1px solid #ddd;}
+.patron h2 {font:400 clamp(42px,5.1vw,78px)/1.01 var(--bmb-serif);letter-spacing:-.03em;}
+.patron h2 em {display:block;color:#006847;font-weight:400;}
+.patron .prose {align-self:center;}
+@media(max-width:800px){.identity{padding-block:32px 38px;}.identity span{font-size:clamp(46px,10.5vw,74px);}.patron{grid-template-columns:1fr;gap:20px;}}

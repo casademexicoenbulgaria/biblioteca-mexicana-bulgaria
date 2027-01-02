@@ -65,3 +65,8 @@
 .button:hover {background:#fff;color:#191919;border-color:#191919;}
 .button:focus-visible {outline:2px solid #006847;}
 @media(max-width:640px){.button{font-size:14px;padding:9px 12px;gap:10px;}.label small{font-size:10px;}}
+
+/* Preserve access without a prominent sticker */
+.button {background:#fff;color:#006847;box-shadow:none;border:1px solid #d8d8d8;border-bottom:1px solid #006847;padding:10px 14px;gap:11px;font-size:15px;}
+.button:hover {background:#006847;color:#fff;border-color:#006847;}
+.button:hover .label small {color:#fff;}
